@@ -94,6 +94,7 @@ enum AgentRegistry {
         let legacy: [(id: String, name: String, path: String)] = [
             ("claude-code", "Claude Code", ".claude/settings.json"),
             ("codex", "Codex", ".codex/hooks.json"),
+            ("antigravity", "Antigravity", ".gemini/config/hooks.json"),
         ]
         var created: [String] = []
         for item in legacy {

@@ -11,13 +11,19 @@ enum AgentHookInstaller {
         let script = """
         #!/bin/bash
         # \(AppInfo.name): forwards AI agent events to the app. Does nothing (and never fails) if the app isn't running.
-        # Usage: agent-hook.sh <Event> [agent-id] [session-id] < /dev/null
+        # Usage: agent-hook.sh [--json] <Event> [agent-id] [session-id] < /dev/null
+        #   --json                                print {} on stdout immediately (for hooks.json clients like Antigravity)
         #   Event: UserPromptSubmit | PostToolUse | Stop | Interrupt | SessionEnd   (session-id is optional)
         #   agent-hook.sh --check [agent-id]      is the app reachable, which host app did it find
         #   agent-hook.sh --verify <agent-id>     the app runs the test itself and answers PASS or FAIL
         #   agent-hook.sh --register <agent-id> <display-name> <hook|instructions> <notes> [file...]   only accepted after --verify passed
         # Agents with their own hooks pipe the hook JSON on stdin; agents that call this by hand pass a session-id instead.
         SOCK="${DTB_SOCKET:-$HOME/Library/Application Support/\(AppInfo.fileName)/agent.sock}"
+        JSON_OUT=0
+        if [ "$1" = "--json" ]; then
+          JSON_OUT=1
+          shift
+        fi
         case "$1" in --check|--verify|--register)
           [ -S "$SOCK" ] || { echo "NOT_RUNNING \(AppInfo.name) is not running (no socket). Ask the user to open it, then stop and wait."; exit 0; }
           MODE="$1"; ID="$2"
@@ -32,13 +38,18 @@ enum AgentHookInstaller {
           { printf '%s\t%s\t%s\n' "$NAME" "$PPID" "$EXTRA"; sleep 1; } | /usr/bin/nc -U -w 2 "$SOCK" 2>/dev/null || echo "NOT_REACHABLE could not talk to the app. Stop and tell the user."
           exit 0 ;;
         esac
-        [ -S "$SOCK" ] || exit 0
+        if [ ! -S "$SOCK" ]; then
+          [ "$JSON_OUT" = "1" ] && printf '{}\\n'
+          exit 0
+        fi
         EVENT="$1"
         case "$2" in ""|*[!A-Za-z0-9._-]*) ;; *) EVENT="$1|$2" ;; esac
         PAYLOAD=""
         [ -t 0 ] || PAYLOAD="$(/bin/cat | /usr/bin/tr -d '\\n\\r')"
         case "$3" in ""|*[!A-Za-z0-9._-]*) ;; *) [ -n "$PAYLOAD" ] || PAYLOAD="{\\"session_id\\":\\"$3\\",\\"manual\\":true}" ;; esac
-        printf '%s\\t%s\\t%s\\n' "$EVENT" "$PPID" "$PAYLOAD" | /usr/bin/nc -U -w 1 "$SOCK" >/dev/null 2>&1
+        # Non-blocking async dispatch so synchronous hook runners never stall waiting for nc timeout.
+        ( printf '%s\\t%s\\t%s\\n' "$EVENT" "$PPID" "$PAYLOAD" | /usr/bin/nc -U -w 1 "$SOCK" >/dev/null 2>&1 ) </dev/null >/dev/null 2>&1 &
+        [ "$JSON_OUT" = "1" ] && printf '{}\\n'
         exit 0
         """
         try FileManager.default.createDirectory(at: supportDirectory, withIntermediateDirectories: true,

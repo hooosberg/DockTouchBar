@@ -97,8 +97,8 @@ No agent-specific plugins: copy one prompt, paste it to your agent, and it conne
 
 | Agent | How it connects |
 |---|---|
-| Claude Code (Terminal / 终端 CLI), Codex (ChatGPT app / CLI), Qoder, WorkBuddy | its own hooks |
-| Antigravity, Qwen Work (千问办公) | a rule in its long-term instructions (`GEMINI.md` for Antigravity); no hooks, so it relies on the agent following the rule |
+| Claude Code (Terminal / 终端 CLI), Codex (ChatGPT app / CLI), Antigravity (`~/.gemini/config/hooks.json`, zero-token async `--json`), Qoder, WorkBuddy | its own hooks |
+| Qwen Work (千问办公) | a rule in its long-term instructions; no hooks, so it relies on the agent following the rule |
 | Doubao Work (豆包) | DockTouchBar reads its session files, read-only |
 | **Anything else** | paste the prompt; it picks hooks or an instruction rule and reports back |
 

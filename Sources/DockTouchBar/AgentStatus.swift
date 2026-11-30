@@ -204,8 +204,8 @@ final class AgentMonitor {
             }
             var json: [String: Any]?
             if parts.count == 3 { json = (try? JSONSerialization.jsonObject(with: Data(parts[2].utf8))) as? [String: Any] }
-            let sessionID = json?["session_id"] as? String
-            let transcript = json?["transcript_path"] as? String
+            let sessionID = (json?["session_id"] as? String) ?? (json?["conversationId"] as? String)
+            let transcript = (json?["transcript_path"] as? String) ?? (json?["transcriptPath"] as? String)
             // 诊断用：完整会话 id、轮次 id、工具名（Codex 的会话 id 是按时间生成的，前 8 位相同不代表同一个会话）。
             let detail = ["turn": json?["turn_id"] as? String, "tool": json?["tool_name"] as? String,
                           "sid": sessionID, "src": (transcript as NSString?)?.lastPathComponent]

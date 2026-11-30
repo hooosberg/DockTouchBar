@@ -38,12 +38,12 @@ enum AgentPairingPrompt {
            若是 NOT_RUNNING：请我先打开 \(AppInfo.name)，然后停下等我。若是 host_app=NOT_FOUND：停下并汇报（红线 2）。
            若 watch=builtin：这个软件的工作状态 \(AppInfo.name) 自己就能看到，你什么都不用配置：直接跳到第 4 步，登记（第 5 步）时方法写 passive、不用列文件。不要修改任何文件，不要写规则。
            若 watch=none：继续第 2 步。
-        2. （只有 watch=none 才做）选方案：查你所在软件的官方文档，它支持 hook 或生命周期回调（并且你能确认配置文件的位置、格式、事件名）就用方案 A，否则用方案 B。不要凭记忆写；拿不准就选 B。
+        2. （只有 watch=none 才做）选方案：查你所在软件的官方文档，只要支持原生 hook 或生命周期回调（例如 Claude Code 的 `~/.claude/settings.json`、Codex 的 `~/.codex/hooks.json`、Antigravity 的 `~/.gemini/config/hooks.json` 等，且你能确认位置、格式、事件名），**务必优先用方案 A（零 Token 消耗、不拖慢对话）**，绝不要降级到方案 B。只有软件确实不支持任何 hook 时才用方案 B。
         3. （只有 watch=none 才做）接入。
-           方案 A：把上面 5 个事件映射到软件里最接近的事件，让它们执行 "\(script)" <事件> <你的id> < /dev/null。如果配置里已经有调用这个脚本的旧条目（以前的版本留下的），改成带你的 id 的写法，不要重复添加。如果软件要求我审核或信任新增的 hook，告诉我具体在哪里点什么，不要绕过，不要伪造信任。
+           方案 A：把上面事件映射到软件里最接近的生命周期事件，让它们执行 "\(script)" <事件> <你的id> < /dev/null（若软件要求 hook 命令向 stdout 输出合法 JSON，如 Antigravity 的 `hooks.json`，请加上 `--json` 参数："\(script)" --json <事件> <你的id>，并将 `PreInvocation` / `PostToolUse` / `Stop` 分别映射）。如果配置里已经有调用这个脚本的旧条目，改成带你的 id 的写法；如果以前曾在长期指令（如 `GEMINI.md`）里写过手动调用此脚本的旧规则，请顺手移除旧规则以避免每轮浪费 Token 和时间。如果软件要求我审核或信任新增的 hook，告诉我具体在哪里点什么，不要绕过，不要伪造信任。
            方案 B：把下面这段规则原样加进你的长期指令（AGENTS.md、规则、记忆、自定义指令之类），告诉我加在了哪个文件：
            “每次用户交给我任务，先运行 "\(script)" UserPromptSubmit <你的id> < /dev/null。之后每完成一个命令或工具，运行 "\(script)" PostToolUse <你的id> < /dev/null。回复完用户、结束任务前，运行 "\(script)" Stop <你的id> < /dev/null（出错了也要运行）。”
-           （把规则里的 <你的id> 换成你真实的 id。）方案 B 靠你每次自觉照做，比 hook 靠不住，请如实告诉我。
+           （把规则里的 <你的id> 换成你真实的 id。）方案 B 每次都会额外消耗模型轮次与 Token，且比原生 hook 靠不住，请如实告诉我。
         4. 验证：运行 "\(script)" --verify <你的id> < /dev/null。期望：以 PASS 开头，我的 Touch Bar 上你所在 App 的图标出现字符雨、随后显示 OK。若是 FAIL，或没有 PASS：停下并汇报（红线 2）。
         5. 登记：运行 "\(script)" --register <你的id> "<显示名>" <hook、instructions 或 passive> "<一句话说明做了什么>" <你改过的所有文件的绝对路径…> < /dev/null。期望：以 OK 开头。登记只有 --verify 通过后才会被接受。
 
@@ -87,12 +87,12 @@ enum AgentPairingPrompt {
            NOT_RUNNING: ask me to open \(AppInfo.name), then stop and wait. host_app=NOT_FOUND: stop and report (red line 2).
            watch=builtin: \(AppInfo.name) can see this app's working state by itself and you configure nothing: jump to step 4, and when registering (step 5) use method passive and list no files. Don't modify any file or write any rule.
            watch=none: continue with step 2.
-        2. (Only when watch=none) Pick a method: check the official docs of the app you run in. If it supports hooks or lifecycle callbacks (and you can confirm the config file location, format and event names), use Option A; otherwise Option B. Don't write from memory; if unsure, pick B.
+        2. (Only when watch=none) Pick a method: check the official docs of the app you run in. Whenever it supports native hooks or lifecycle callbacks (e.g. Claude Code `~/.claude/settings.json`, Codex `~/.codex/hooks.json`, Antigravity `~/.gemini/config/hooks.json`, and you can confirm the location, format and event names), **always prefer Option A (zero token overhead, non-blocking)** over Option B. Only use Option B if the app truly has no hook mechanism.
         3. (Only when watch=none) Connect.
-           Option A: map the 5 events above to the closest events in your app and make them run "\(script)" <event> <your-id> < /dev/null. If the config already has older entries that call this script (left by earlier versions), update them to the form with your id instead of adding duplicates. If your app requires me to review or trust new hooks, tell me exactly where to click; don't bypass it or fake trust.
+           Option A: map the events above to the closest lifecycle events in your app and make them run "\(script)" <event> <your-id> < /dev/null (if your app requires hook scripts to print valid JSON on stdout, such as Antigravity `hooks.json`, pass `--json`: "\(script)" --json <event> <your-id> and map `PreInvocation` / `PostToolUse` / `Stop`). If the config already has older entries calling this script, update them instead of adding duplicates; if an earlier setup put manual call rules in long-term instructions (such as `GEMINI.md`), remove those legacy rules to avoid wasting tokens and latency every turn. If your app requires me to review or trust new hooks, tell me exactly where to click; don't bypass it or fake trust.
            Option B: add this rule as is to your long-term instructions (AGENTS.md, rules, memory, custom instructions…) and tell me which file:
            "Whenever the user gives me a task, first run "\(script)" UserPromptSubmit <your-id> < /dev/null. After each command or tool call, run "\(script)" PostToolUse <your-id> < /dev/null. After replying to the user, before the task ends, run "\(script)" Stop <your-id> < /dev/null (also when it failed)."
-           (Replace <your-id> in the rule with your real id.) Option B depends on you following it every time, so it is less reliable than hooks; please tell me honestly.
+           (Replace <your-id> in the rule with your real id.) Option B consumes extra model turns/tokens and is less reliable than native hooks; please tell me honestly.
         4. Verify: run "\(script)" --verify <your-id> < /dev/null. Expected: it starts with PASS, and on my Touch Bar the icon of your app shows falling digits, then OK. If it says FAIL or doesn't say PASS: stop and report (red line 2).
         5. Register: run "\(script)" --register <your-id> "<display name>" <hook, instructions or passive> "<one line on what you did>" <absolute paths of every file you changed…> < /dev/null. Expected: it starts with OK. Registration is only accepted after --verify passed.
 
