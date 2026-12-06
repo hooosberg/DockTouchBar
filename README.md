@@ -11,8 +11,8 @@
   <br>
   Tap to switch · double-tap to minimize · long-press to quit
   <br>
-  <a href="https://hooosberg.com/apps/docktouchbar">Product page</a> ·
-  <a href="https://hooosberg.com/apps/docktouchbar/diary">Build diary</a>
+  <a href="https://hooosberg.com/en/apps/docktouchbar">Product page</a> ·
+  <a href="https://hooosberg.com/en/apps">More Mac apps</a>
 </p>
 
 <p align="center">
@@ -104,9 +104,19 @@ No agent-specific plugins: copy one prompt, paste it to your agent, and it conne
 
 The list is only what has been tried (on the author's Mac), not a limit.
 
-## Why
+## Why DockTouchBar (vs. Pock & MTMR)
 
-Pock and friends can put the Dock on the Touch Bar, but they do a lot more, and in daily use the bar tends to disappear or stop responding. DockTouchBar keeps to one job and does it well: native Swift and AppKit, no third-party dependencies, event-driven (0.0% CPU idle, about 30 MB), self-healing after sleep, screen unlock and Control Strip restarts, and private APIs resolved at runtime so a missing one switches a feature off instead of crashing. No analytics or accounts; update checks and downloads are the only network use. 12 interface languages.
+Pock and friends can put the Dock on the Touch Bar, but Pock has largely stopped receiving updates and widget-heavy tools tend to disappear or freeze on modern macOS. DockTouchBar keeps to one job and does it well: native Swift and AppKit, no third-party dependencies, event-driven (0.0% CPU idle, about 30 MB), self-healing after sleep, screen unlock and Control Strip restarts, and private APIs resolved at runtime so a missing one switches a feature off instead of crashing. No analytics or accounts; update checks and downloads are the only network use. 12 interface languages.
+
+| | DockTouchBar | Pock | MTMR |
+|---|---|---|---|
+| **Active maintenance (macOS 15+ / Apple Silicon)** | ✅ Actively maintained | ⚠️ Long unmaintained | ⚠️ Config-driven (JSON) |
+| **Idle CPU / Memory** | 0.0% CPU · ~30 MB | Higher (widget plugins) | Low |
+| **Setup** | Zero config, works out of the box | Widget manager | JSON preset required |
+| **Sleep / unlock / Control Strip recovery** | ✅ Automatic self-healing | ⚠️ Often disappears | Partial |
+| **One-tap window center / maximize** | ✅ Built-in (fixes Chrome/Electron AX issues) | ❌ | ❌ |
+| **AI coding agent live status (Claude Code, Codex…)** | ✅ Built-in pixel animations | ❌ | ❌ |
+| **Apple notarized DMG & in-app updater** | ✅ Signed & notarized | ⚠️ Legacy builds | ⚠️ Manual / Homebrew |
 
 If DockTouchBar is useful to you, a ⭐ Star on GitHub is the best way to say thanks.
 

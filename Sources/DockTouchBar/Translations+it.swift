@@ -92,7 +92,7 @@ extension Translations {
         "Your Dock on the Touch Bar": "Il tuo Dock sulla Touch Bar",
         "By {0}": "Di {0}",
         "Product page": "Pagina del prodotto",
-        "Build diary": "Diario di sviluppo",
+        "More Mac apps": "Altre app per Mac",
         "If it helps you, a Star on GitHub would mean a lot.": "Se ti aiuta, una Stella su GitHub significherebbe molto.",
         "Star on GitHub": "Stella su GitHub",
         "© 2026 {0} · Free for personal use, commercial use requires a separate license": "© 2026 {0} · Gratuito per uso personale, l'uso commerciale richiede una licenza separata",

@@ -92,7 +92,7 @@ extension Translations {
         "Your Dock on the Touch Bar": "Touch Bar의 Dock",
         "By {0}": "{0}에서 만듦",
         "Product page": "제품 페이지",
-        "Build diary": "빌드 일지",
+        "More Mac apps": "더 많은 Mac 앱",
         "If it helps you, a Star on GitHub would mean a lot.": "도움이 되었다면 GitHub에서 Star를 주시면 감사하겠습니다.",
         "Star on GitHub": "GitHub에서 Star하기",
         "© 2026 {0} · Free for personal use, commercial use requires a separate license": "© 2026 {0} · 개인 사용은 무료, 상업용은 별도 라이선스 필요",

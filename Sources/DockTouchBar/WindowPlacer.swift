@@ -39,14 +39,15 @@ enum WindowPlacer {
             return
         }
         guard let pid = frontmostPID() else { return }
+        let layout = ScreenLayout.captureOnMain()
         queue.async {
             // 刚切到前台的 App 窗口可能还没就绪，最多等 1 秒。
             let deadline = Date().addingTimeInterval(1)
             repeat {
-                if let window = focusedWindow(pid: pid), let info = inspect(window, heightPercent, widthPercent) {
+                if let target = focusedTarget(pid: pid), let info = inspect(target.window, layout, heightPercent, widthPercent) {
                     let action = info.state == .centered && info.resizable ? Action.maximize : .center
-                    perform(action, on: window, info: info, heightPercent, widthPercent)
-                    let next = inspect(window, heightPercent, widthPercent).map(action(after:)) ?? .center
+                    perform(action, on: target.window, app: target.app, info: info, heightPercent, widthPercent)
+                    let next = inspect(target.window, layout, heightPercent, widthPercent).map(action(after:)) ?? .center
                     DispatchQueue.main.async { done(next) }
                     return
                 }
@@ -63,9 +64,10 @@ enum WindowPlacer {
             return
         }
         guard let pid = frontmostPID() else { return }
+        let layout = ScreenLayout.captureOnMain()
         queue.async {
-            let next = focusedWindow(pid: pid)
-                .flatMap { inspect($0, heightPercent, widthPercent) }
+            let next = focusedTarget(pid: pid)
+                .flatMap { inspect($0.window, layout, heightPercent, widthPercent) }
                 .map(action(after:)) ?? .center
             DispatchQueue.main.async { done(next) }
         }
@@ -81,20 +83,58 @@ enum WindowPlacer {
         info.state == .centered && info.resizable ? .maximize : .center
     }
 
+    // MARK: - 屏幕布局快照（主线程读取，避免后台线程访问 NSScreen）
+
+    private struct ScreenLayout {
+        let screens: [(full: CGRect, visible: CGRect)]
+        let fallback: CGRect?
+
+        static func captureOnMain() -> ScreenLayout {
+            if Thread.isMainThread { return capture() }
+            return DispatchQueue.main.sync { capture() }
+        }
+
+        private static func capture() -> ScreenLayout {
+            let all = NSScreen.screens
+            let primaryHeight = all.first?.frame.height ?? 0
+            let menuBar = all.first.map { $0.frame.maxY - $0.visibleFrame.maxY } ?? 0
+            func mapScreen(_ screen: NSScreen) -> (full: CGRect, visible: CGRect) {
+                let full = screenRect(screen.frame, primaryHeight)
+                var area = screenRect(screen.visibleFrame, primaryHeight)
+                // 每块屏幕有自己的菜单栏时，副屏的 visibleFrame 有时不扣掉它：按主屏菜单栏的高度补扣，窗口才不会顶到菜单栏下面被系统推挪。
+                if area.minY < full.minY + menuBar {
+                    area = CGRect(x: area.minX, y: full.minY + menuBar, width: area.width,
+                                  height: area.maxY - (full.minY + menuBar))
+                }
+                return (full, area)
+            }
+            let mapped = all.map(mapScreen)
+            let fallback = NSScreen.main.map { mapScreen($0).visible } ?? mapped.first?.visible
+            return ScreenLayout(screens: mapped, fallback: fallback)
+        }
+
+        /// 窗口所在屏幕的可用区域（去掉菜单栏和 Dock），用辅助功能的坐标：主屏左上角为原点、向下为正。
+        func visibleArea(containing window: CGRect) -> CGRect? {
+            let center = CGPoint(x: window.midX, y: window.midY)
+            return screens.first { $0.full.contains(center) }?.visible ?? fallback
+        }
+    }
+
     // MARK: - 判断窗口现在的样子
 
     private struct Info {
+        let frame: CGRect
         let area: CGRect
         let resizable: Bool
         let state: State
     }
 
     /// 全屏（macOS 原生全屏）的窗口不动，返回 nil。
-    private static func inspect(_ window: AXUIElement, _ heightPercent: Int, _ widthPercent: Int) -> Info? {
+    private static func inspect(_ window: AXUIElement, _ layout: ScreenLayout, _ heightPercent: Int, _ widthPercent: Int) -> Info? {
         var fullScreen: CFTypeRef?
         if AXUIElementCopyAttributeValue(window, "AXFullScreen" as CFString, &fullScreen) == .success,
            (fullScreen as? Bool) == true { return nil }
-        guard let current = frame(of: window), let area = visibleArea(containing: current) else { return nil }
+        guard let current = frame(of: window), let area = layout.visibleArea(containing: current) else { return nil }
 
         var settable = DarwinBoolean(false)
         let resizable = AXUIElementIsAttributeSettable(window, kAXSizeAttribute as CFString, &settable) == .success && settable.boolValue
@@ -109,10 +149,10 @@ enum WindowPlacer {
         } else {
             state = .free
         }
-        return Info(area: area, resizable: resizable, state: state)
+        return Info(frame: current, area: area, resizable: resizable, state: state)
     }
 
-    private static func near(_ a: CGRect, _ b: CGRect) -> Bool {
+    private static func near(_ a: CGRect, _ b: CGRect, tolerance: CGFloat = WindowPlacer.tolerance) -> Bool {
         abs(a.minX - b.minX) <= tolerance && abs(a.minY - b.minY) <= tolerance
             && abs(a.width - b.width) <= tolerance && abs(a.height - b.height) <= tolerance
     }
@@ -124,73 +164,112 @@ enum WindowPlacer {
         return CGRect(x: (area.midX - width / 2).rounded(), y: (area.midY - height / 2).rounded(), width: width, height: height)
     }
 
-    /// 窗口所在屏幕的可用区域（去掉菜单栏和 Dock），用辅助功能的坐标：主屏左上角为原点、向下为正。
-    private static func visibleArea(containing window: CGRect) -> CGRect? {
-        let primaryHeight = NSScreen.screens.first?.frame.height ?? 0
-        let center = CGPoint(x: window.midX, y: window.midY)
-        let screen = NSScreen.screens.first { screenRect($0.frame, primaryHeight).contains(center) } ?? NSScreen.main
-        guard let screen else { return nil }
-        var area = screenRect(screen.visibleFrame, primaryHeight)
-        // 每块屏幕有自己的菜单栏时，副屏的 visibleFrame 有时不扣掉它：按主屏菜单栏的高度补扣，窗口才不会顶到菜单栏下面被系统推挪。
-        if let primary = NSScreen.screens.first {
-            let menuBar = primary.frame.maxY - primary.visibleFrame.maxY
-            let full = screenRect(screen.frame, primaryHeight)
-            if area.minY < full.minY + menuBar {
-                area = CGRect(x: area.minX, y: full.minY + menuBar, width: area.width,
-                              height: area.maxY - (full.minY + menuBar))
-            }
-        }
-        return area
+    private static func centeredOrigin(for size: CGSize, in area: CGRect) -> CGPoint {
+        CGPoint(x: (area.midX - size.width / 2).rounded(), y: (area.midY - size.height / 2).rounded())
     }
 
     // MARK: - 摆窗口
 
-    private static func perform(_ action: Action, on window: AXUIElement, info: Info, _ heightPercent: Int, _ widthPercent: Int) {
+    private static func perform(_ action: Action, on window: AXUIElement, app: AXUIElement, info: Info, _ heightPercent: Int, _ widthPercent: Int) {
         let area = info.area
-        // 不能改大小的窗口（计算器、有的设置窗口）只挪位置：把它原来的大小摆到正中间。
-        guard info.resizable else {
-            if let current = frame(of: window) {
-                setPosition(window, CGPoint(x: (area.midX - current.width / 2).rounded(), y: (area.midY - current.height / 2).rounded()))
-                remember(window, .center)
+        withoutEnhancedUI(app: app) {
+            // 不能改大小的窗口（计算器、有的设置窗口）只挪位置：把它原来的大小摆到正中间。
+            guard info.resizable else {
+                if let current = frame(of: window) {
+                    setPosition(window, centeredOrigin(for: current.size, in: area))
+                    remember(window, .center, before: info.frame, area: area)
+                }
+                return
             }
-            return
-        }
-        let target = action == .maximize ? area : centeredRect(in: area, heightPercent, widthPercent)
+            let target = action == .maximize ? area : centeredRect(in: area, heightPercent, widthPercent)
 
-        // 先把窗口挪到目标位置，再改大小：反过来的话，窗口先变大、底边可能伸出这块屏幕，系统会把大小压回去，
-        // 副屏（尤其是竖屏、窗口很大时）会来回被系统拉扯。
-        // 有的 App 有最小/最大尺寸不会照办，调整也是异步的；之后按读回的实际大小重新居中，直到大小稳定。
-        setPosition(window, target.origin)
-        setSize(window, target.size)
-        var last = CGSize.zero
-        for _ in 0..<8 {
-            Thread.sleep(forTimeInterval: 0.05)
-            let actual = frame(of: window)?.size ?? target.size
-            setPosition(window, CGPoint(x: (area.midX - actual.width / 2).rounded(), y: (area.midY - actual.height / 2).rounded()))
-            if actual == last { break }
-            last = actual
+            // 放大时先挪位置再改大小：反过来的话，窗口先变大、右/底边可能伸出屏幕，系统会把尺寸压回去。
+            // 缩小时先改大小再挪位置：反过来的话，最大化窗口先往右下挪会顶到屏边被系统推回。
+            let shrinking = target.width <= info.frame.width && target.height <= info.frame.height
+            func applyTarget() {
+                if shrinking {
+                    setSize(window, target.size)
+                    setPosition(window, target.origin)
+                } else {
+                    setPosition(window, target.origin)
+                    setSize(window, target.size)
+                }
+            }
+            applyTarget()
+
+            // 有的 App 有最小/最大尺寸或调整异步；确认是否已到位，若尺寸被屏边截断则补做一次位置+尺寸，
+            // 尺寸稳定后再按实际大小居中。
+            var lastSize = CGSize.zero
+            var retriedSize = false
+            for attempt in 0..<8 {
+                if let current = frame(of: window), near(current, target, tolerance: 2) {
+                    break
+                }
+                Thread.sleep(forTimeInterval: 0.05)
+                guard let current = frame(of: window) else { continue }
+                if near(current, target, tolerance: 2) { break }
+
+                let sizeOff = abs(current.width - target.width) > 2 || abs(current.height - target.height) > 2
+                if sizeOff && !retriedSize && attempt >= 1 {
+                    retriedSize = true
+                    applyTarget()
+                    lastSize = current.size
+                    continue
+                }
+
+                let centered = centeredOrigin(for: current.size, in: area)
+                if abs(current.minX - centered.x) > 1 || abs(current.minY - centered.y) > 1 {
+                    setPosition(window, centered)
+                }
+                if current.size == lastSize { break }
+                lastSize = current.size
+            }
+            remember(window, action, before: info.frame, area: area)
         }
-        remember(window, action)
     }
 
-    /// 记下这个窗口摆完之后实际的样子。
-    private static func remember(_ window: AXUIElement, _ action: Action) {
-        guard let actual = frame(of: window) else { return }
+    /// 临时关闭目标 App 的 `AXEnhancedUserInterface`：语音输入、读屏、效率工具等常会打开它，
+    /// 打开时 macOS 会给辅助功能的挪动/改大小套上异步动画并按旧原点裁剪尺寸，导致 Chrome/Electron 等窗口
+    /// 抖一下就卡在半大不小的尺寸，无法最大化。Chrome 写该属性时即使实际已生效也会返回 `notImplemented`，
+    /// 所以不依赖返回值，移动/缩放结束后恢复原值即可。
+    private static func withoutEnhancedUI(app: AXUIElement, _ body: () -> Void) {
+        let attr = "AXEnhancedUserInterface" as CFString
+        var value: CFTypeRef?
+        let wasEnabled = AXUIElementCopyAttributeValue(app, attr, &value) == .success && (value as? Bool) == true
+        if wasEnabled {
+            AXUIElementSetAttributeValue(app, attr, kCFBooleanFalse)
+        }
+        defer {
+            if wasEnabled {
+                AXUIElementSetAttributeValue(app, attr, kCFBooleanTrue)
+            }
+        }
+        body()
+    }
+
+    /// 记下这个窗口摆完之后实际的样子；如果最大化明显失败（既没铺满也没变大），不写入错误缓存以免把后续切换卡死。
+    private static func remember(_ window: AXUIElement, _ action: Action, before: CGRect, area: CGRect) {
         placed.removeAll { CFEqual($0.window, window) }
+        guard let actual = frame(of: window) else { return }
+        if action == .maximize,
+           !near(actual, area),
+           actual.width <= before.width + tolerance && actual.height <= before.height + tolerance {
+            return
+        }
         placed.append((window, action, actual))
         if placed.count > 8 { placed.removeFirst() }
     }
 
     // MARK: - 辅助功能的读写
 
-    private static func focusedWindow(pid: pid_t) -> AXUIElement? {
+    private static func focusedTarget(pid: pid_t) -> (app: AXUIElement, window: AXUIElement)? {
         let element = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(element, 0.3)
         for name in [kAXFocusedWindowAttribute, kAXMainWindowAttribute] {
             var value: CFTypeRef?
             if AXUIElementCopyAttributeValue(element, name as CFString, &value) == .success,
                let value, CFGetTypeID(value) == AXUIElementGetTypeID() {
-                return (value as! AXUIElement)
+                return (element, value as! AXUIElement)
             }
         }
         return nil

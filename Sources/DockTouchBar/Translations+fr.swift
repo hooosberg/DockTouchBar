@@ -15,7 +15,7 @@ extension Translations {
         "App Controls": "Contrôles d'app",
         "App Controls with Control Strip (default)": "Contrôles d'app avec barre de contrôle (par défaut)",
         "Autumn": "Automne",
-        "Build diary": "Journal de développement",
+        "More Mac apps": "Plus d'apps Mac",
         "Bundle Identifier mismatch": "Incompatibilité du Bundle Identifier",
         "By {0}": "Par {0}",
         "Cancel": "Annuler",

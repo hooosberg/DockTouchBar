@@ -6,8 +6,12 @@ enum AppInfo {
     /// 打包文件名（.app、.dmg、进程名）和 Application Support 目录名。
     static let fileName = "DockTouchBar"
     static let author = "hooosberg"
-    static let productPageURL = URL(string: "https://hooosberg.com/apps/docktouchbar")!
-    static let diaryURL = URL(string: "https://hooosberg.com/apps/docktouchbar/diary")!
+    static var productPageURL: URL {
+        URL(string: L10n.isChinese ? "https://hooosberg.com/apps/docktouchbar" : "https://hooosberg.com/en/apps/docktouchbar")!
+    }
+    static var moreAppsURL: URL {
+        URL(string: L10n.isChinese ? "https://hooosberg.com/apps" : "https://hooosberg.com/en/apps")!
+    }
     static let githubProfileURL = URL(string: "https://github.com/hooosberg")!
     static let repositoryURL = URL(string: "https://github.com/hooosberg/DockTouchBar")!
 

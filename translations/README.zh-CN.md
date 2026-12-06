@@ -12,7 +12,7 @@
   单击切换 · 双击最小化 · 长按退出
   <br>
   <a href="https://hooosberg.com/apps/docktouchbar">产品页</a> ·
-  <a href="https://hooosberg.com/apps/docktouchbar/diary">开发日记</a>
+  <a href="https://hooosberg.com/apps">更多 Mac 工具</a>
 </p>
 
 <p align="center">
@@ -104,9 +104,19 @@ DockTouchBar 把 Dock 放到 Touch Bar 上：单击、双击、长按。如果�
 
 此列表只是目前试过的（在作者的 Mac 上），并非上限。
 
-## 为什么做这个
+## 为什么选 DockTouchBar（替代 Pock / MTMR）
 
-Pock 等同类工具也能把 Dock 放到 Touch Bar 上，但它们做的事情更多，日常使用中 Touch Bar 容易消失或停止响应。DockTouchBar 只专注一件事，并把它做好：原生 Swift 和 AppKit，没有第三方依赖；事件驱动（空闲时 CPU 0.0%，约 30 MB 内存）；睡眠唤醒、屏幕解锁和控制条进程重启后能自动恢复；私有接口在运行时解析，缺失时只关闭对应功能，而不会崩溃。没有统计和账号；网络用途仅限检查更新和下载。界面支持 12 种语言。
+Pock 等同类工具也能把 Dock 放到 Touch Bar 上，但 Pock 长期停更、小组件越多日常越容易消失或无响应。DockTouchBar 只专注一件事并把它做好：原生 Swift 和 AppKit，零第三方依赖；事件驱动（空闲 CPU 0.0%，约 30 MB 内存）；睡眠唤醒、锁屏解锁和控制条进程重启后自动恢复；私有接口运行时解析，缺失时安全降级而不是崩溃。没有统计和账号，网络仅用于检查与下载更新，支持 12 种语言。
+
+| 对比项 | DockTouchBar | Pock | MTMR |
+|---|---|---|---|
+| **维护状态（新 macOS / Apple Silicon）** | ✅ 持续维护，适配最新系统 | ⚠️ 长期停更 | ⚠️ 需手写/导入 JSON |
+| **空闲资源占用** | 0.0% CPU · 约 30 MB | 偏高（多小组件） | 较低 |
+| **上手门槛** | 零配置，装完即用 | 需管理小组件 | 需折腾 JSON 预设 |
+| **睡眠/解锁/控制条重启恢复** | ✅ 自动监听恢复 | ⚠️ 经常消失 | 部分支持 |
+| **一键窗口居中 / 最大化** | ✅ 内置（兼容 Chrome/Electron） | ❌ | ❌ |
+| **AI 编程智能体实时状态灯** | ✅ 原生像素动画（Claude Code/Codex 等） | ❌ | ❌ |
+| **Apple 公证 DMG 与内置自动更新** | ✅ Developer ID 签名公证 | ⚠️ 旧版包 | ⚠️ 手动更新 |
 
 如果 DockTouchBar 对你有用，在 GitHub 上点个 ⭐ Star 就是最好的感谢。
 

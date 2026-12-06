@@ -186,8 +186,8 @@ private struct SettingsView: View {
                 Link(destination: AppInfo.productPageURL) {
                     Label(L10n.tr("产品页", "Product page"), systemImage: "globe")
                 }
-                Link(destination: AppInfo.diaryURL) {
-                    Label(L10n.tr("开发日记", "Build diary"), systemImage: "book")
+                Link(destination: AppInfo.moreAppsURL) {
+                    Label(L10n.tr("更多 Mac 工具", "More Mac apps"), systemImage: "square.grid.2x2")
                 }
                 Link(destination: AppInfo.githubProfileURL) {
                     Label("GitHub", systemImage: "chevron.left.forwardslash.chevron.right")

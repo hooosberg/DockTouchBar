@@ -92,7 +92,7 @@ extension Translations {
         "Your Dock on the Touch Bar": "Dock'unuz Touch Bar'da",
         "By {0}": "Geliştirici: {0}",
         "Product page": "Ürün sayfası",
-        "Build diary": "Geliştirme günlüğü",
+        "More Mac apps": "Diğer Mac uygulamaları",
         "If it helps you, a Star on GitHub would mean a lot.": "Yardımcı olmuşsa, GitHub'da bir Star çok anlam ifade eder.",
         "Star on GitHub": "GitHub'da Star Yap",
         "© 2026 {0} · Free for personal use, commercial use requires a separate license": "© 2026 {0} · Kişisel kullanım için ücretsiz, ticari kullanım ayrı bir lisans gerektirir",

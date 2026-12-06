@@ -92,7 +92,7 @@ extension Translations {
         "Your Dock on the Touch Bar": "您在觸控列上的程式塢",
         "By {0}": "作者：{0}",
         "Product page": "產品頁面",
-        "Build diary": "開發日誌",
+        "More Mac apps": "更多 Mac 工具",
         "If it helps you, a Star on GitHub would mean a lot.": "如果對您有幫助，在 GitHub 上按星標對我意義重大。",
         "Star on GitHub": "在 GitHub 上按星標",
         "© 2026 {0} · Free for personal use, commercial use requires a separate license": "© 2026 {0} · 免費供個人使用，商業使用需要另外取得授權",
