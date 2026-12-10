@@ -74,17 +74,18 @@ enum PixelIcon {
     }
 }
 
-/// 只画一幅像素画的按钮；按下时暗一点。图片有多帧时循环播放（咖啡杯的蒸汽）。
-/// 动画由系统在自己的进程里播放，App 本身不会被唤醒。
+/// 只画一幅像素画的按钮；按下时暗一点。图片有多帧时在出现后短时播放几轮热气，避免 24 小时空转唤醒 TouchBarServer。
 final class PixelButton: NSButton {
     private let iconLayer = CALayer()
     private var frames: [CGImage]
     private let iconSize: CGSize
     private let frameDuration: TimeInterval
+    private let repeatCount: Float
 
-    init(frames: [CGImage], cells: (columns: Int, rows: Int), frameDuration: TimeInterval = 0.4) {
+    init(frames: [CGImage], cells: (columns: Int, rows: Int), frameDuration: TimeInterval = 0.4, repeatCount: Float = 3) {
         self.frames = frames
         self.frameDuration = frameDuration
+        self.repeatCount = repeatCount
         iconSize = CGSize(width: CGFloat(cells.columns) * PixelIcon.cell, height: CGFloat(cells.rows) * PixelIcon.cell)
         super.init(frame: .zero)
         title = ""
@@ -125,19 +126,24 @@ final class PixelButton: NSButton {
         startAnimating()
     }
 
-    /// 挂到 Touch Bar 上（重新挂上）时确保动画在播。
+    /// 挂到 Touch Bar 上（重新挂上）时播放几轮，离开窗口时撤掉动画。
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        if window != nil { startAnimating() }
+        if window != nil {
+            startAnimating()
+        } else {
+            iconLayer.removeAnimation(forKey: "frames")
+        }
     }
 
     private func startAnimating() {
         guard frames.count > 1 else { return }
+        iconLayer.removeAnimation(forKey: "frames")
         let animation = CAKeyframeAnimation(keyPath: "contents")
         animation.values = frames
         animation.calculationMode = .discrete
         animation.duration = frameDuration * Double(frames.count)
-        animation.repeatCount = .infinity
+        animation.repeatCount = repeatCount
         iconLayer.add(animation, forKey: "frames")
     }
 }

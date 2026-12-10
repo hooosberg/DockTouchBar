@@ -9,8 +9,8 @@ final class AgentOverlayLayer: CALayer {
     // 整个图标共用一个像素格：1pt = 2×2 设备像素（和 8-bit 原图标的 28×28 格子、OK、边框完全对齐）。
     // 字符雨的字符是 3×5 格的点阵，一个字符一格不多一格不少；字符带的图片一个像素就是一格（contentsScale = 1）。
     private static let glyphW = 3, glyphH = 5
-    /// 字符带一列的宽（格；字符左右各留 1 格给光晕）、每行的高（5 格字符＋1 格行距）、一个周期的行数。
-    private static let stripW = 5, rowPitch = 6, rows = 16
+    /// 每行的高（5 格字符＋1 格行距）、一个周期的行数。
+    private static let rowPitch = 6, rows = 16
     /// 列间距（格）：字符 3 格＋1 格空隙。
     private static let columnPitch: CGFloat = 4
     private static let variants = 4
@@ -30,7 +30,6 @@ final class AgentOverlayLayer: CALayer {
     }()
 
     private let rain = CALayer()
-    private let rainFade = CAGradientLayer()
     /// “OK” 两个字（5×7 点阵，每个点 1pt，8-bit 的粗笔画）和后面闪烁的光标。
     private let okText = CALayer()
     private let cursor = CALayer()
@@ -65,13 +64,9 @@ final class AgentOverlayLayer: CALayer {
         shade.endPoint = CGPoint(x: 0.5, y: 1)
         shade.contentsScale = 2
         rain.masksToBounds = true
-        rain.contentsScale = 2
-        // 字符雨整体的透明度：顶部几乎看不见，往下越来越亮。
-        rainFade.colors = [CGColor(gray: 1, alpha: 0.5), CGColor(gray: 1, alpha: 0.9), CGColor(gray: 1, alpha: 1)]
-        rainFade.locations = [0, 0.5, 1]
-        rainFade.startPoint = CGPoint(x: 0.5, y: 1)
-        rainFade.endPoint = CGPoint(x: 0.5, y: 0)
-        rain.mask = rainFade
+        rain.contentsScale = 1
+        rain.magnificationFilter = .nearest
+        rain.minificationFilter = .nearest
         okText.contentsScale = 2
         okText.magnificationFilter = .nearest
         okText.minificationFilter = .nearest
@@ -111,7 +106,8 @@ final class AgentOverlayLayer: CALayer {
         sprite.contents = icon.flatMap { Self.pixelated($0) }
         shade.frame = glyph
         isHidden = state == .idle
-        rain.sublayers?.forEach { $0.removeFromSuperlayer() }
+        rain.removeAllAnimations()
+        rain.contents = nil
         cursor.removeAllAnimations()
         rain.isHidden = true
         okText.isHidden = true
@@ -129,42 +125,20 @@ final class AgentOverlayLayer: CALayer {
     }
 
     private func startRain(in area: CGRect) {
+        let width = max(1, Int(area.width.rounded(.down)))
+        let height = max(1, Int(area.height.rounded(.down)))
         rain.isHidden = false
-        rain.frame = area
-        rainFade.frame = rain.bounds
-        let columns = max(3, Int(area.width / Self.columnPitch))
-        let offset = ((area.width - CGFloat(columns) * Self.columnPitch) / 2).rounded(.down)
-        let periodPt = CGFloat(Self.rows * Self.rowPitch)   // 1 格 = 1pt
-        for column in 0..<columns {
-            var generator = SeededGenerator(seed: UInt64(column) &* 7919 &+ 17)
-            // 远近感：有的列又暗又慢，有的又亮又快。
-            let depth = CGFloat.random(in: 0.65...1, using: &generator)
-            let images = Self.stripVariants(seed: &generator)
-            let strip = CALayer()
-            strip.contentsScale = 1     // 图片一个像素＝一格＝1pt
-            strip.magnificationFilter = .nearest
-            strip.minificationFilter = .nearest
-            strip.contents = images.first
-            strip.opacity = Float(depth)
-            strip.frame = CGRect(x: offset + CGFloat(column) * Self.columnPitch - 1, y: 0,
-                                 width: CGFloat(Self.stripW), height: periodPt * 2)
-            let fall = CABasicAnimation(keyPath: "position.y")
-            fall.fromValue = 0
-            fall.toValue = -periodPt
-            fall.isAdditive = true
-            fall.duration = Double(periodPt) / Double(34 + 36 * depth)
-            fall.repeatCount = .infinity
-            fall.timeOffset = Double(column) * 0.53
-            strip.add(fall, forKey: "fall")
-            // 字符原地不停变：几版图轮流换，和下落同时进行。
-            let flicker = CAKeyframeAnimation(keyPath: "contents")
-            flicker.values = images
-            flicker.calculationMode = .discrete
-            flicker.duration = 0.55 + Double(column % 3) * 0.2
-            flicker.repeatCount = .infinity
-            strip.add(flicker, forKey: "flicker")
-            rain.addSublayer(strip)
-        }
+        rain.frame = CGRect(x: area.minX, y: area.minY, width: CGFloat(width), height: CGFloat(height))
+        let frames = Self.rainFrames(width: width, height: height)
+        guard !frames.isEmpty else { return }
+        rain.contents = frames.first
+        let anim = CAKeyframeAnimation(keyPath: "contents")
+        anim.values = frames
+        anim.calculationMode = .discrete
+        // 5 FPS 离散步进：既保留 8-bit CRT 下落感，又把合成帧率从 60fps 降到 5fps，大幅减轻 TouchBarServer/WindowServer 负载。
+        anim.duration = Double(frames.count) * 0.2
+        anim.repeatCount = .infinity
+        rain.add(anim, forKey: "rain")
     }
 
     private func showOK(in area: CGRect) {
@@ -183,7 +157,8 @@ final class AgentOverlayLayer: CALayer {
         blink.keyTimes = [0, 0.5, 0.5, 1]
         blink.calculationMode = .discrete
         blink.duration = 1
-        blink.repeatCount = .infinity
+        // 闪烁 15 秒后保持常亮，避免未点击图标时无限唤醒合成器。
+        blink.repeatCount = 15
         cursor.add(blink, forKey: "blink")
     }
 
@@ -405,65 +380,91 @@ final class AgentOverlayLayer: CALayer {
         return output.makeImage()
     }
 
-    /// 一列字符带的几个版本：同一个雨头、同一条尾巴，只有一部分字符不一样，轮流播放就是字符在原地跳变。
-    /// 雨头近乎白色并带一圈绿光晕，尾巴按曲线渐隐成深绿（拖影），越靠近雨头越亮。
-    private static func stripVariants(seed: inout SeededGenerator) -> [CGImage] {
-        // 一个周期里两股雨，各带一条尾巴，错开半个周期。
-        let head = Int.random(in: 0..<rows, using: &seed)
-        let streams = [(head: head, trail: Int.random(in: 4...6, using: &seed)),
-                       (head: (head + rows / 2) % rows, trail: Int.random(in: 4...6, using: &seed))]
-        var base = (0..<rows).map { _ in Int.random(in: 0..<glyphBitmaps.count, using: &seed) }
-        var images: [CGImage] = []
-        for _ in 0..<variants {
-            // 每一版换掉约 40% 的字符，雨头那格总换。
-            for row in 0..<rows where streams.contains(where: { $0.head == row }) || Double.random(in: 0..<1, using: &seed) < 0.4 {
-                base[row] = Int.random(in: 0..<glyphBitmaps.count, using: &seed)
-            }
-            if let image = drawStrip(streams: streams, glyphs: base) { images.append(image) }
+    /// 预渲染一轮 16 帧、把各列字符雨和纵向渐变透明直接合进位图（1 格 = 1pt），运行时无需子层或嵌套遮罩。
+    private static func rainFrames(width: Int, height: Int) -> [CGImage] {
+        let columns = max(3, width / Int(columnPitch))
+        let offset = (width - columns * Int(columnPitch)) / 2
+        let periodPt = rows * rowPitch
+        let frameCount = 16
+        struct Column {
+            let x: Int
+            let depth: CGFloat
+            let phase: Int
+            let stepPerFrame: Int
+            let streams: [(head: Int, trail: Int)]
+            var glyphs: [Int]
+            var variants: [[Int]]
         }
-        return images
-    }
-
-    private static func drawStrip(streams: [(head: Int, trail: Int)], glyphs: [Int]) -> CGImage? {
-        let pixelsHigh = rows * rowPitch * 2
-        guard let context = CGContext(data: nil, width: stripW, height: pixelsHigh, bitsPerComponent: 8, bytesPerRow: 0,
-                                      space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
-        context.setShouldAntialias(false)
-        func paint(_ rowIndex: Int, step: Int, trail: Int) {
-            let art = glyphBitmaps[glyphs[((rowIndex % rows) + rows) % rows]]
-            let top = pixelsHigh - rowIndex * rowPitch  // 这一行上沿（位图原点在左下）
-            let fade = pow(1 - CGFloat(step) / CGFloat(trail), 1.7)
-            let isHead = step == 0
-            // 光晕：只给雨头，把字符向四周胀一格，用淡淡的绿画在底下（每个字符都带光晕的话会连成一片绿，盖住图标）。
-            if isHead {
-                context.setFillColor(CGColor(srgbRed: 0.1, green: 1, blue: 0.4, alpha: 0.28))
-                for (r, line) in art.enumerated() {
-                    for (c, ch) in line.enumerated() where ch == "#" {
-                        context.fill(CGRect(x: 1 + c - 1, y: top - 1 - r - 1, width: 3, height: 3))
+        var cols: [Column] = []
+        for column in 0..<columns {
+            var gen = SeededGenerator(seed: UInt64(column) &* 7919 &+ 17)
+            let depth = CGFloat.random(in: 0.65...1, using: &gen)
+            let head = Int.random(in: 0..<rows, using: &gen)
+            let streams = [(head: head, trail: Int.random(in: 4...6, using: &gen)),
+                           (head: (head + rows / 2) % rows, trail: Int.random(in: 4...6, using: &gen))]
+            var base = (0..<rows).map { _ in Int.random(in: 0..<glyphBitmaps.count, using: &gen) }
+            var variants: [[Int]] = []
+            for _ in 0..<Self.variants {
+                for row in 0..<rows where streams.contains(where: { $0.head == row }) || Double.random(in: 0..<1, using: &gen) < 0.4 {
+                    base[row] = Int.random(in: 0..<glyphBitmaps.count, using: &gen)
+                }
+                variants.append(base)
+            }
+            // 每帧下移 6pt（刚好一行）或 12pt（两行），保证 16 帧后正好回到周期起点无缝衔接。
+            let step = depth > 0.85 ? rowPitch * 2 : rowPitch
+            cols.append(Column(x: offset + column * Int(columnPitch), depth: depth,
+                               phase: (column * 19) % periodPt, stepPerFrame: step,
+                               streams: streams, glyphs: base, variants: variants))
+        }
+        var frames: [CGImage] = []
+        for frame in 0..<frameCount {
+            guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                                          space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { continue }
+            context.setShouldAntialias(false)
+            for (colIdx, col) in cols.enumerated() {
+                let shift = (col.phase + frame * col.stepPerFrame) % periodPt
+                let variantIdx = (frame / 2 + colIdx) % col.variants.count
+                let glyphs = col.variants[variantIdx]
+                for (head, trail) in col.streams {
+                    for step in stride(from: trail - 1, through: 0, by: -1) {
+                        for cycle in -1...2 {
+                            let rowIndex = head - step + cycle * rows
+                            let rowTop = height - (rowIndex * rowPitch + shift)
+                            if rowTop <= 0 || rowTop - glyphH >= height { continue }
+                            let art = glyphBitmaps[glyphs[((rowIndex % rows) + rows) % rows]]
+                            let fade = pow(1 - CGFloat(step) / CGFloat(trail), 1.7)
+                            let isHead = step == 0
+                            // 把原来的 top=0.5..bottom=1.0 渐变直接融进像素透明度里。
+                            let yNorm = min(max(CGFloat(rowTop) / CGFloat(max(1, height)), 0), 1)
+                            let verticalFade = 0.5 + 0.5 * (1 - yNorm)
+                            let alphaScale = col.depth * verticalFade
+                            if isHead {
+                                context.setFillColor(CGColor(srgbRed: 0.1, green: 1, blue: 0.4, alpha: 0.28 * alphaScale))
+                                for (r, line) in art.enumerated() {
+                                    for (c, ch) in line.enumerated() where ch == "#" {
+                                        context.fill(CGRect(x: col.x + c - 1, y: rowTop - 1 - r - 1, width: 3, height: 3))
+                                    }
+                                }
+                            }
+                            let baseAlpha = isHead ? 1.0 : (0.2 + 0.8 * fade)
+                            let color = isHead
+                                ? CGColor(srgbRed: 0.88, green: 1, blue: 0.93, alpha: baseAlpha * alphaScale)
+                                : CGColor(srgbRed: 0.05 + 0.25 * fade, green: 0.55 + 0.45 * fade,
+                                          blue: 0.25 + 0.2 * fade, alpha: baseAlpha * alphaScale)
+                            context.setFillColor(color)
+                            for (r, line) in art.enumerated() {
+                                for (c, ch) in line.enumerated() where ch == "#" {
+                                    context.fill(CGRect(x: col.x + c, y: rowTop - 1 - r, width: 1, height: 1))
+                                }
+                            }
+                        }
                     }
                 }
             }
-            let color = isHead
-                ? CGColor(srgbRed: 0.88, green: 1, blue: 0.93, alpha: 1)
-                : CGColor(srgbRed: 0.05 + 0.25 * fade, green: 0.55 + 0.45 * fade, blue: 0.25 + 0.2 * fade, alpha: 0.2 + 0.8 * fade)
-            context.setFillColor(color)
-            for (r, line) in art.enumerated() {
-                for (c, ch) in line.enumerated() where ch == "#" {
-                    context.fill(CGRect(x: 1 + c, y: top - 1 - r, width: 1, height: 1))
-                }
-            }
+            if let img = context.makeImage() { frames.append(img) }
         }
-        // 字符带每隔 `rows` 行重复一次（两个周期），尾巴越过边界的部分落到另一个周期里，整体往下走时看不出接缝。
-        for (head, trail) in streams {
-            for step in stride(from: trail - 1, through: 0, by: -1) {
-                for cycle in -1...1 {
-                    let index = head - step + cycle * rows
-                    if (0..<(rows * 2)).contains(index) { paint(index, step: step, trail: trail) }
-                }
-            }
-        }
-        return context.makeImage()
+        return frames
     }
 }
 

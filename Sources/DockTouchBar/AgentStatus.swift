@@ -73,6 +73,7 @@ final class AgentMonitor {
     private var staleTimer: Timer?
     private var interruptTimer: Timer?
     private var fileTimer: Timer?
+    private var workspaceObservers: [NSObjectProtocol] = []
     /// 看豆包自己写的会话文件（它不一定肯照提示词上报）。
     lazy var doubaoWatcher: DoubaoSessionWatcher = {
         let watcher = DoubaoSessionWatcher()
@@ -97,6 +98,7 @@ final class AgentMonitor {
     func resetAll() {
         guard !sessions.isEmpty else { return }
         sessions.removeAll()
+        updateSessionTimers()
         onChange?()
     }
 
@@ -106,6 +108,7 @@ final class AgentMonitor {
         let before = group.count
         group = group.filter { $0.value.state != .done }
         sessions[bundleID] = group.isEmpty ? nil : group
+        updateSessionTimers()
         if group.count != before { onChange?() }
     }
 
@@ -141,9 +144,15 @@ final class AgentMonitor {
         source.resume()
         acceptSource = source as? DispatchSource
 
-        staleTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in self?.dropStaleSessions() }
-        interruptTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.scanTranscriptsForInterrupts() }
-        fileTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.doubaoWatcher.poll() }
+        let center = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
+            let obs = center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                self?.updateDoubaoWatcherTimer()
+            }
+            workspaceObservers.append(obs)
+        }
+        updateDoubaoWatcherTimer()
+        updateSessionTimers()
     }
 
     func stop() {
@@ -156,7 +165,52 @@ final class AgentMonitor {
         interruptTimer = nil
         fileTimer?.invalidate()
         fileTimer = nil
+        for observer in workspaceObservers { NSWorkspace.shared.notificationCenter.removeObserver(observer) }
+        workspaceObservers.removeAll()
         unlink(Self.socketURL.path)
+    }
+
+    /// 仅在确实存在“工作中”会话时才开超时和打断检测定时器；空闲时零唤醒。
+    private func updateSessionTimers() {
+        guard listenFD >= 0 else { return }
+        let hasWorking = sessions.values.contains { $0.values.contains { $0.state == .working } }
+        let hasTranscript = sessions.values.contains { $0.values.contains { $0.state == .working && $0.transcript != nil } }
+        if hasWorking {
+            if staleTimer == nil {
+                let timer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in self?.dropStaleSessions() }
+                timer.tolerance = 5
+                staleTimer = timer
+            }
+        } else {
+            staleTimer?.invalidate()
+            staleTimer = nil
+        }
+        if hasTranscript {
+            if interruptTimer == nil {
+                let timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.scanTranscriptsForInterrupts() }
+                timer.tolerance = 0.5
+                interruptTimer = timer
+            }
+        } else {
+            interruptTimer?.invalidate()
+            interruptTimer = nil
+        }
+    }
+
+    /// 仅在豆包客户端实际运行时才轮询其会话文件；未运行时零轮询。
+    private func updateDoubaoWatcherTimer() {
+        guard listenFD >= 0 else { return }
+        let isRunning = NSWorkspace.shared.runningApplications.contains { $0.bundleIdentifier == DoubaoSessionWatcher.bundleID }
+        if isRunning {
+            if fileTimer == nil {
+                let timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.doubaoWatcher.poll() }
+                timer.tolerance = 0.5
+                fileTimer = timer
+            }
+        } else {
+            fileTimer?.invalidate()
+            fileTimer = nil
+        }
     }
 
     private func acceptConnection(on fd: Int32) {
@@ -408,6 +462,7 @@ final class AgentMonitor {
             return
         }
         sessions[bundleID] = group.isEmpty ? nil : group
+        updateSessionTimers()
         if state(for: bundleID) != before { onChange?() }
     }
 
@@ -438,7 +493,10 @@ final class AgentMonitor {
             }
             sessions[bundleID] = kept.isEmpty ? nil : kept
         }
-        if changed { onChange?() }
+        if changed {
+            updateSessionTimers()
+            onChange?()
+        }
     }
 
     // MARK: - 最近活动（配对列表用）
@@ -490,7 +548,10 @@ final class AgentMonitor {
                 changed = true
             }
         }
-        if changed { onChange?() }
+        if changed {
+            updateSessionTimers()
+            onChange?()
+        }
     }
 
     // MARK: - 进程
