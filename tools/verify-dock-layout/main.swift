@@ -112,6 +112,27 @@ show((0..<30).map { tile($0) } + [.divider, .trash])
 check(abs(scrubberLeft()) < 1 && abs(scrubberWidth() - available) < 1, "Overflowing icons: left aligned, full width")
 assertClean("overflowing")
 
+// 按钮宽度档位（36～100pt）：超紧凑到超宽热区并重新居中
+for width in SettingsOptions.tileWidth.reversed() {
+    controller.tileWidth = CGFloat(width)
+    controller.iconAlignment = .center
+    show([tile(1), tile(2), .divider, .trash])
+    let expectedW = CGFloat(2) * CGFloat(width) + 13 + CGFloat(width) + 3 * controller.iconSpacing
+    check(abs(scrubberWidth() - expectedW) < 2, "Tile width \(width)pt: scrubber width matches")
+    check(abs(scrubberLeft() - (available - expectedW) / 2) < 2, "Tile width \(width)pt: centered correctly")
+    if let firstView = scrubber.itemViewForItem(at: 0) {
+        check(abs(firstView.frame.width - CGFloat(width)) < 1, "Tile width \(width)pt: item view width matches")
+    }
+    assertClean("tileWidth \(width)pt")
+}
+controller.tileWidth = 40
+controller.iconSpacing = 16
+show([tile(1), tile(2), .divider, .trash])
+let wideSpacingW = CGFloat(3) * 40 + 13 + 3 * 16
+check(abs(scrubberWidth() - wideSpacingW) < 2, "Icon spacing 16pt: scrubber width matches")
+assertClean("iconSpacing 16pt")
+controller.iconSpacing = 4
+
 // 反复切换“只显示运行中 / 显示固定”（少 ↔ 多），每次都不能有残留
 for round in 1...4 {
     show([finder(open: true), tile(1), tile(2), .divider, .trash])

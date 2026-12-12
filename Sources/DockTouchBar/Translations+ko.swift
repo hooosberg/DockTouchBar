@@ -181,5 +181,14 @@ extension Translations {
         "Re-check and restore after yielding": "양보 후 다시 확인하고 복원",
         "When on, the Dock hides temporarily and returns afterward. If the release of Fn or the end of a capture is missed, the Dock comes back on its own within this time; it never returns early while Fn is still held.": "켜면 Dock이 잠시 숨겨졌다가 돌아옵니다. Fn을 뗀 것이나 캡처 종료를 놓쳐도 이 시간 안에 Dock이 스스로 돌아옵니다. Fn을 누르고 있는 동안에는 일찍 돌아오지 않습니다.",
         "Centers the icons when they fit (align right is in Settings); once they overflow the Touch Bar they start from the left and scroll": "아이콘이 들어갈 때 가운데에 배치합니다(오른쪽 정렬은 설정에서 선택). Touch Bar를 넘으면 왼쪽부터 시작해 스크롤됩니다",
+        "Button width": "버튼 너비",
+        "Extra compact (36pt)": "매우 작게 (36pt)",
+        "Compact (40pt)": "작게 (40pt)",
+        "Slightly wide (48pt)": "약간 넓게 (48pt)",
+        "Medium (56pt)": "보통 (56pt)",
+        "Relaxed (70pt)": "여유롭게 (70pt)",
+        "Wide (84pt)": "넓게 (84pt)",
+        "Extra wide (100pt)": "매우 넓게 (100pt)",
+        "Button width sets the tappable area around each icon (wider options add a subtle pill backdrop while keeping the icon size); icon spacing sets the non-tappable gap between buttons.": "버튼 너비는 각 아이콘의 탭 영역을 정합니다(넓은 옵션에서는 아이콘 크기는 유지한 채 은은한 알약 모양 배경이 추가됩니다). 아이콘 간격은 버튼 사이의 오터치 방지 여백입니다.",
     ]
 }

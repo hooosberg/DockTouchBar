@@ -71,7 +71,7 @@ DockTouchBar puts your Dock on the Touch Bar: tap, double-tap, long-press. If yo
 | **Coffee cup** (right end) | Take a break: hide the Dock and hand the Touch Bar back to the system (brightness, volume). It returns on its own after 10–60 s |
 | **Center / maximize button** (far right) | Center the frontmost window; tap again to maximize, and again to center. Needs Accessibility permission |
 
-Menu bar menu: Show Dock on Touch Bar, Only show running apps, Center the icons, Show the center / maximize button, Hide icon in Dock, Launch at login, Settings…. **Settings** has icon position (left / center / right), icon spacing, break length, centered-window size, double-tap, long-press time and season, yielding to system Touch Bar controls (screenshot / recording and Fn, with a re-check timer that brings the Dock back if the end of a yield is missed), language (12), the Accessibility status and a "why can't I see the Dock?" diagnosis. Other pages: **Pair agents**, **How to use**, **About** (with thanks to contributors).
+Menu bar menu: Show Dock on Touch Bar, Only show running apps, Center the icons, Show the center / maximize button, Hide icon in Dock, Launch at login, Settings…. **Settings** has icon position (left / center / right), button width (36–100pt across 7 tiers, with a subtle pill backdrop on wider tiers), icon spacing (0–24pt), break length, centered-window size, double-tap, long-press time and season, yielding to system Touch Bar controls (screenshot / recording and Fn, with a re-check timer that brings the Dock back if the end of a yield is missed), language (12), the Accessibility status and a "why can't I see the Dock?" diagnosis. Other pages: **Pair agents**, **How to use**, **About** (with thanks to contributors).
 
 **Hide the Dock icon:** Settings → General → *Hide icon in Dock* keeps the app running in the background with only the menu bar icon.
 
@@ -175,6 +175,7 @@ DockTouchBar is better because of these people:
 
 | Who | Contribution |
 |---|---|
+| [@justdesigncn-dot](https://github.com/justdesigncn-dot) | Proposed separating tappable button width from anti-misclick spacing, leading to configurable button width tiers (36–100pt) with a subtle pill backdrop in 1.32 (#13) |
 | [@thierry-laval](https://github.com/thierry-laval) | Hide the Dock icon (PR #5) · Hold ⌥ while long-pressing to force quit (PR #6) · Universal build fallback (PR #7) · Settings permission status refresh (PR #11) · Complete French translations (PR #12) |
 | [@1dea193073](https://github.com/1dea193073) | Better agent-pairing diagnostics, demo vs. real activity (PR #3) |
 | [@Aserti2](https://github.com/Aserti2) | Asked for a way to hide the Dock icon (#4) |

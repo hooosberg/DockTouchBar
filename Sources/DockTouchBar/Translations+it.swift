@@ -181,5 +181,14 @@ extension Translations {
         "Re-check and restore after yielding": "Ricontrolla e ripristina dopo la cessione",
         "When on, the Dock hides temporarily and returns afterward. If the release of Fn or the end of a capture is missed, the Dock comes back on its own within this time; it never returns early while Fn is still held.": "Se attivo, il Dock si nasconde temporaneamente e poi ritorna. Se il rilascio di Fn o la fine di un'acquisizione va perso, il Dock ritorna da solo entro questo tempo; non ritorna mai prima finché Fn è premuto.",
         "Centers the icons when they fit (align right is in Settings); once they overflow the Touch Bar they start from the left and scroll": "Centra le icone quando ci stanno (l'allineamento a destra è nelle Impostazioni); se superano la Touch Bar, partono da sinistra e scorrono",
+        "Button width": "Larghezza pulsante",
+        "Extra compact (36pt)": "Molto compatto (36 pt)",
+        "Compact (40pt)": "Compatto (40 pt)",
+        "Slightly wide (48pt)": "Leggermente ampio (48 pt)",
+        "Medium (56pt)": "Medio (56 pt)",
+        "Relaxed (70pt)": "Spazioso (70 pt)",
+        "Wide (84pt)": "Ampio (84 pt)",
+        "Extra wide (100pt)": "Molto ampio (100 pt)",
+        "Button width sets the tappable area around each icon (wider options add a subtle pill backdrop while keeping the icon size); icon spacing sets the non-tappable gap between buttons.": "La larghezza del pulsante definisce l'area toccabile attorno a ogni icona (le opzioni più ampie aggiungono un discreto sfondo a pillola mantenendo la dimensione dell'icona); la spaziatura definisce lo spazio non toccabile tra i pulsanti.",
     ]
 }

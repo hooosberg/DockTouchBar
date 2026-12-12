@@ -3,8 +3,8 @@ import AppKit
 /// Touch Bar 上的那条 Dock：显示、刷新、点击/双击/长按，以及被系统收回后自动挂回去。
 final class DockBarController: NSObject {
     private enum Metrics {
-        /// 40pt 比原来的 36pt 宽一些，手指按下去不容易碰到旁边的图标；间距另外由 `iconSpacing` 控制。
-        static let tileWidth: CGFloat = 40
+        /// 默认按钮宽度 40pt；可通过 `tileWidth` 设为 36pt～100pt，在保持图标大小不变的前提下调紧凑或加宽触摸热区。
+        static let defaultTileWidth: CGFloat = 40
         static let dividerWidth: CGFloat = 13
         /// 图标贴底、右上角留出空间给状态点，在保证状态点顶上边缘的前提下视觉最大化（约 28pt）。
         static let iconSize: CGFloat = {
@@ -132,7 +132,24 @@ final class DockBarController: NSObject {
         didSet { if isActive { reload() } }
     }
 
-    /// 图标之间的间距（pt）：越大，手指按在两个图标交界处时越不容易碰到旁边那个。默认 4pt。
+    /// 图标按钮的点击热区宽度（pt）：默认 40pt（可选 36～100pt）；加宽后图标仍保持 28pt 居中，并带一层极淡圆角底衬标出热区范围。
+    var tileWidth: CGFloat = Metrics.defaultTileWidth {
+        didSet {
+            guard oldValue != tileWidth else { return }
+            cancelPress()
+            lastTap = nil
+            flowLayout.invalidateLayout()
+            recomputeContentWidth()
+            updateDockWidth()
+            scrubber.reloadData()
+        }
+    }
+
+    private var showsTileBackdrop: Bool {
+        tileWidth > Metrics.defaultTileWidth
+    }
+
+    /// 图标之间的间距（pt）：按钮之间不可点击的防误触缝隙。默认 4pt。
     var iconSpacing: CGFloat = 4 {
         didSet {
             guard oldValue != iconSpacing else { return }
@@ -771,7 +788,7 @@ final class DockBarController: NSObject {
             tiles = newTiles
             // 位置没变、只是运行/前台状态变了：原地刷新每个图标的状态点和亮暗，不重排列表、不打断滚动位置。
             for (index, tile) in tiles.enumerated() {
-                (scrubber.itemViewForItem(at: index) as? DockTileView)?.configure(with: tile, iconSize: Metrics.iconSize)
+                (scrubber.itemViewForItem(at: index) as? DockTileView)?.configure(with: tile, iconSize: Metrics.iconSize, showBackdrop: showsTileBackdrop)
             }
         } else {
             let revealNewApp = !oldTiles.isEmpty && newTiles.contains { tile in
@@ -824,7 +841,7 @@ final class DockBarController: NSObject {
                 scrubber.scrollItem(at: index, to: .leading)
             }
             for (index, tile) in tiles.enumerated() {
-                (scrubber.itemViewForItem(at: index) as? DockTileView)?.configure(with: tile, iconSize: Metrics.iconSize)
+                (scrubber.itemViewForItem(at: index) as? DockTileView)?.configure(with: tile, iconSize: Metrics.iconSize, showBackdrop: showsTileBackdrop)
             }
             removeStrayItemViews()
         }
@@ -861,7 +878,7 @@ final class DockBarController: NSObject {
 
     private func recomputeContentWidth() {
         let spacing = tiles.isEmpty ? 0 : CGFloat(tiles.count - 1) * iconSpacing
-        contentWidth = tiles.reduce(0) { $0 + Self.width(of: $1) } + spacing
+        contentWidth = tiles.reduce(0) { $0 + width(of: $1) } + spacing
     }
 
     /// 右侧按钮占的宽度。
@@ -881,8 +898,8 @@ final class DockBarController: NSObject {
         }
     }
 
-    private static func width(of tile: DockTile) -> CGFloat {
-        tile.kind == .divider ? Metrics.dividerWidth : Metrics.tileWidth
+    private func width(of tile: DockTile) -> CGFloat {
+        tile.kind == .divider ? Metrics.dividerWidth : tileWidth
     }
 }
 
@@ -916,12 +933,12 @@ extension DockBarController: NSScrubberDataSource, NSScrubberFlowLayoutDelegate 
 
     func scrubber(_ scrubber: NSScrubber, viewForItemAt index: Int) -> NSScrubberItemView {
         let view = scrubber.makeItem(withIdentifier: tileViewID, owner: nil) as? DockTileView ?? DockTileView()
-        view.configure(with: tiles[index], iconSize: Metrics.iconSize)
+        view.configure(with: tiles[index], iconSize: Metrics.iconSize, showBackdrop: showsTileBackdrop)
         return view
     }
 
     func scrubber(_ scrubber: NSScrubber, layout: NSScrubberFlowLayout, sizeForItemAt itemIndex: Int) -> NSSize {
-        NSSize(width: Self.width(of: tiles[itemIndex]), height: 30)
+        NSSize(width: width(of: tiles[itemIndex]), height: 30)
     }
 
     func scrubber(_ scrubber: NSScrubber, didSelectItemAt selectedIndex: Int) {
@@ -942,6 +959,7 @@ extension DockBarController: NSScrubberDataSource, NSScrubberFlowLayoutDelegate 
 // MARK: - 单个图标
 
 final class DockTileView: NSScrubberItemView {
+    private let backdropLayer = CALayer()
     private let highlightLayer = CALayer()
     private let iconLayer = CALayer()
     /// 右上角状态点：红色＝当前激活（前台）App，未激活/未运行不显示。参考系统图标右上角的提示徽标位置。
@@ -975,10 +993,13 @@ final class DockTileView: NSScrubberItemView {
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         wantsLayer = true
-        for sublayer in [highlightLayer, iconLayer, agentLayer, badgeLayer, dividerLayer] {
+        for sublayer in [backdropLayer, highlightLayer, iconLayer, agentLayer, badgeLayer, dividerLayer] {
             sublayer.contentsScale = 2
             layer?.addSublayer(sublayer)
         }
+        backdropLayer.backgroundColor = NSColor(white: 1, alpha: 0.10).cgColor
+        backdropLayer.cornerRadius = 6
+        backdropLayer.isHidden = true
         highlightLayer.backgroundColor = NSColor(white: 1, alpha: 0.25).cgColor
         highlightLayer.cornerRadius = 6
         highlightLayer.opacity = 0
@@ -992,12 +1013,13 @@ final class DockTileView: NSScrubberItemView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func configure(with tile: DockTile, iconSize: CGFloat) {
+    func configure(with tile: DockTile, iconSize: CGFloat, showBackdrop: Bool = false) {
         self.iconSize = iconSize
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         iconLayer.contents = tile.url.flatMap { IconCache.image(for: $0, pointSize: iconSize) }
         iconContentRect = tile.url.flatMap { IconCache.contentRect(for: $0, pointSize: iconSize) }
+        backdropLayer.isHidden = tile.kind == .divider || !showBackdrop
         iconLayer.isHidden = tile.kind == .divider
         agentState = tile.kind == .app ? tile.agentState : .idle
         iconURL = tile.url
@@ -1047,7 +1069,9 @@ final class DockTileView: NSScrubberItemView {
         CATransaction.setDisableActions(true)
         let b = bounds
         let iconX = (b.width - iconSize) / 2
-        highlightLayer.frame = b.insetBy(dx: 2, dy: 0)
+        let pillRect = b.insetBy(dx: 2, dy: 0)
+        backdropLayer.frame = pillRect
+        highlightLayer.frame = pillRect
         // 图标底部贴边（y=0），与右侧按钮共用底边基线；顶部留出几个像素空间给右上角圆点。
         iconLayer.frame = CGRect(x: iconX, y: 0, width: iconSize, height: iconSize)
         // 状态点圆心压在图形自己的右上角圆角轮廓线上：

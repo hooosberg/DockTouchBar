@@ -13,6 +13,7 @@ enum SettingsKey {
     static let showCenterButton = "showCenterButton"
     static let centerHeight = "centerHeightPercent"
     static let centerWidth = "centerWidthPercent"
+    static let tileWidth = "tileWidth"
     static let iconSpacing = "iconSpacing"
     static let centerIcons = "centerIcons"
     static let language = "language"
@@ -24,7 +25,7 @@ enum SettingsKey {
     static let defaults: [String: Any] = [
         enabled: true, showPinned: true, doubleTapMinimize: true, longPressSeconds: 3,
         yieldCapture: true, yieldFunctionRow: true, hideSeconds: 20, showCenterButton: true,
-        centerHeight: 80, centerWidth: 0, iconSpacing: 4, centerIcons: true, agentStatus: true,
+        centerHeight: 80, centerWidth: 0, tileWidth: 40, iconSpacing: 4, centerIcons: true, agentStatus: true,
         hideDockIcon: false, yieldRecheck: 5,
     ]
 }
@@ -57,6 +58,8 @@ enum SettingsOptions {
     static let height = [60, 70, 80, 90, 100]
     /// 居中后窗口的宽度：0 = 和高度一样（正方形），其余是占屏幕可用宽度的百分比。
     static let width = [0, 50, 60, 70, 80, 90, 100]
-    /// 图标之间的间距（pt）。
-    static let spacing = [0, 2, 4, 6, 8]
+    /// 图标按钮的点击热区宽度（pt）：36pt 超紧凑，40pt 为默认紧凑，48pt～100pt 逐步加宽点击范围（图标尺寸不变）。
+    static let tileWidth = [36, 40, 48, 56, 70, 84, 100]
+    /// 图标之间的间距（pt，按钮之间不可点击的防误触缝隙）。
+    static let spacing = [0, 2, 4, 6, 8, 12, 16, 20, 24]
 }

@@ -153,6 +153,7 @@ if env["PREVIEW_WIDE"] == "1", let tiles = DockModel.previewTiles {
 }
 let controller = DockBarController()
 if let theme = env["PREVIEW_THEME"].flatMap(QuitHintTheme.init(rawValue:)) { controller.quitHintTheme = theme }
+if let tileWidth = env["PREVIEW_TILE_WIDTH"].flatMap(Double.init) { controller.tileWidth = CGFloat(tileWidth) }
 controller.reload()
 guard let item = controller.touchBar(NSTouchBar(), makeItemForIdentifier: .init("com.maohuhu.docktouchbar.dock")) as? NSCustomTouchBarItem,
       let container = item.view as NSView?,

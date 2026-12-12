@@ -103,6 +103,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         dock.centerHeightPercent = defaults.integer(forKey: Key.centerHeight)
         dock.centerWidthPercent = defaults.integer(forKey: Key.centerWidth)
         dock.pauseDuration = TimeInterval(defaults.integer(forKey: Key.hideSeconds))
+        let tileWidth = defaults.integer(forKey: Key.tileWidth)
+        dock.tileWidth = CGFloat(SettingsOptions.tileWidth.contains(tileWidth) ? tileWidth : 40)
         dock.iconSpacing = CGFloat(defaults.integer(forKey: Key.iconSpacing))
         dock.iconAlignment = IconAlignment.current(defaults)
         dock.yieldRecheckInterval = TimeInterval(defaults.integer(forKey: Key.yieldRecheck))

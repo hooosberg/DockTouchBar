@@ -181,5 +181,14 @@ extension Translations {
         "Re-check and restore after yielding": "譲った後に再確認して復帰",
         "When on, the Dock hides temporarily and returns afterward. If the release of Fn or the end of a capture is missed, the Dock comes back on its own within this time; it never returns early while Fn is still held.": "オンの場合、Dock は一時的に隠れ、あとで戻ります。Fn を離したことや撮影の終了を取りこぼしても、この時間内に Dock が自動で戻ります。Fn を押している間は早めに戻ることはありません。",
         "Centers the icons when they fit (align right is in Settings); once they overflow the Touch Bar they start from the left and scroll": "収まる場合はアイコンを中央に配置します（右寄せは設定で選べます）。Touch Bar に収まらない場合は左から始まりスクロールします",
+        "Button width": "ボタン幅",
+        "Extra compact (36pt)": "極小 (36pt)",
+        "Compact (40pt)": "コンパクト (40pt)",
+        "Slightly wide (48pt)": "やや広め (48pt)",
+        "Medium (56pt)": "標準 (56pt)",
+        "Relaxed (70pt)": "広め (70pt)",
+        "Wide (84pt)": "ワイド (84pt)",
+        "Extra wide (100pt)": "超ワイド (100pt)",
+        "Button width sets the tappable area around each icon (wider options add a subtle pill backdrop while keeping the icon size); icon spacing sets the non-tappable gap between buttons.": "ボタン幅は各アイコンのタップ領域を決めます（幅を広げるとアイコンサイズはそのままに淡いピル型の背景が付きます）。アイコン間隔はボタン間の誤タップ防止用の余白です。",
     ]
 }

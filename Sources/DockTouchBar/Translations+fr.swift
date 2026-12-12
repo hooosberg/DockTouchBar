@@ -198,5 +198,14 @@ extension Translations {
         "“Show Dock on Touch Bar” is on": "« Afficher le Dock sur la Touch Bar » est activé",
         "⌥ + long-press": "⌥ + appui long",
         "⚠︎ Touch Bar is showing F1–F12, so the Dock can't appear — click to fix…": "⚠︎ La Touch Bar affiche les touches F1–F12, donc le Dock ne peut pas apparaître — cliquez pour corriger…",
+        "Button width": "Largeur des boutons",
+        "Extra compact (36pt)": "Très compact (36 pt)",
+        "Compact (40pt)": "Compact (40 pt)",
+        "Slightly wide (48pt)": "Un peu large (48 pt)",
+        "Medium (56pt)": "Moyen (56 pt)",
+        "Relaxed (70pt)": "Aéré (70 pt)",
+        "Wide (84pt)": "Large (84 pt)",
+        "Extra wide (100pt)": "Très large (100 pt)",
+        "Button width sets the tappable area around each icon (wider options add a subtle pill backdrop while keeping the icon size); icon spacing sets the non-tappable gap between buttons.": "La largeur des boutons définit la zone tactile autour de chaque icône (les options plus larges ajoutent un discret fond en pilule tout en conservant la taille de l'icône) ; l'espacement définit l'écart non tactile entre les boutons.",
     ]
 }

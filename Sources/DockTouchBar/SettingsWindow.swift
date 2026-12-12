@@ -503,6 +503,7 @@ private struct SettingsForm: View {
     @AppStorage(SettingsKey.iconAlignment) private var alignmentRaw = ""
     @AppStorage(SettingsKey.centerIcons) private var centerIcons = true
     @AppStorage(SettingsKey.yieldRecheck) private var yieldRecheck = 5
+    @AppStorage(SettingsKey.tileWidth) private var tileWidth = 40
     @AppStorage(SettingsKey.iconSpacing) private var spacing = 4
     @AppStorage(SettingsKey.showCenterButton) private var showCenterButton = true
     @AppStorage(SettingsKey.centerHeight) private var centerHeight = 80
@@ -538,9 +539,17 @@ private struct SettingsForm: View {
                     Text(L10n.tr("居中", "Center")).tag(IconAlignment.center)
                     Text(L10n.tr("靠右", "Right")).tag(IconAlignment.right)
                 }
+                Picker(L10n.tr("按钮宽度", "Button width"), selection: $tileWidth) {
+                    ForEach(SettingsOptions.tileWidth, id: \.self) { width in
+                        Text(tileWidthLabel(width)).tag(width)
+                    }
+                }
                 Picker(L10n.tr("图标间距", "Icon spacing"), selection: $spacing) {
                     ForEach(SettingsOptions.spacing, id: \.self) { Text("\($0)pt").tag($0) }
                 }
+                Text(L10n.tr("按钮宽度决定每个图标可点击的热区大小，加宽后图标保持原尺寸并带极淡底衬；图标间距则是按钮之间不可点击的防误触缝隙。",
+                             "Button width sets the tappable area around each icon (wider options add a subtle pill backdrop while keeping the icon size); icon spacing sets the non-tappable gap between buttons."))
+                    .font(.caption).foregroundStyle(.secondary)
                 Picker(L10n.tr("点咖啡杯后临时隐藏", "Hide after tapping the coffee cup"), selection: $hideSeconds) {
                     ForEach(SettingsOptions.hide, id: \.self) { Text(L10n.tr("\($0) 秒", "\($0) s")).tag($0) }
                 }
@@ -633,6 +642,19 @@ private struct SettingsForm: View {
         // 定时器会一直空转；而切回前台必然触发这条通知，已经够了。
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             state.refresh()
+        }
+    }
+
+    private func tileWidthLabel(_ width: Int) -> String {
+        switch width {
+        case 36: return L10n.tr("超紧凑（36pt）", "Extra compact (36pt)")
+        case 40: return L10n.tr("紧凑（40pt）", "Compact (40pt)")
+        case 48: return L10n.tr("稍宽（48pt）", "Slightly wide (48pt)")
+        case 56: return L10n.tr("适中（56pt）", "Medium (56pt)")
+        case 70: return L10n.tr("较宽（70pt）", "Relaxed (70pt)")
+        case 84: return L10n.tr("宽大（84pt）", "Wide (84pt)")
+        case 100: return L10n.tr("超宽（100pt）", "Extra wide (100pt)")
+        default: return "\(width)pt"
         }
     }
 }

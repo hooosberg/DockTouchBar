@@ -181,5 +181,14 @@ extension Translations {
         "Re-check and restore after yielding": "Перепроверять и возвращать после уступки",
         "When on, the Dock hides temporarily and returns afterward. If the release of Fn or the end of a capture is missed, the Dock comes back on its own within this time; it never returns early while Fn is still held.": "Если включено, Dock временно скрывается и затем возвращается. Если отпускание Fn или конец съёмки пропущены, Dock сам вернётся в течение этого времени; пока Fn удерживается, раньше он не возвращается.",
         "Centers the icons when they fit (align right is in Settings); once they overflow the Touch Bar they start from the left and scroll": "Центрирует значки, если они помещаются (выравнивание вправо — в настройках); если не помещаются на Touch Bar, начинаются слева и прокручиваются",
+        "Button width": "Ширина кнопки",
+        "Extra compact (36pt)": "Очень компактная (36 pt)",
+        "Compact (40pt)": "Компактная (40 pt)",
+        "Slightly wide (48pt)": "Чуть шире (48 pt)",
+        "Medium (56pt)": "Средняя (56 pt)",
+        "Relaxed (70pt)": "Свободная (70 pt)",
+        "Wide (84pt)": "Широкая (84 pt)",
+        "Extra wide (100pt)": "Очень широкая (100 pt)",
+        "Button width sets the tappable area around each icon (wider options add a subtle pill backdrop while keeping the icon size); icon spacing sets the non-tappable gap between buttons.": "Ширина кнопки задаёт область нажатия вокруг каждого значка (в широких вариантах добавляется лёгкая капсульная подложка без увеличения значка); интервал задаёт некликабельный зазор между кнопками.",
     ]
 }

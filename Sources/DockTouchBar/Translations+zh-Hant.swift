@@ -181,5 +181,14 @@ extension Translations {
         "Re-check and restore after yielding": "讓位後自動核對並恢復",
         "When on, the Dock hides temporarily and returns afterward. If the release of Fn or the end of a capture is missed, the Dock comes back on its own within this time; it never returns early while Fn is still held.": "開啟時 Dock 會暫時隱藏，結束後自動恢復。萬一放開 Fn 或結束截圖的事件遺失，Dock 會在這個時間內自己回來；Fn 還按著時不會提前恢復。",
         "Centers the icons when they fit (align right is in Settings); once they overflow the Touch Bar they start from the left and scroll": "圖示放得下時置中（靠右可在設定中選擇）；超出 Touch Bar 寬度時仍從左邊開始滑動",
+        "Button width": "按鈕寬度",
+        "Extra compact (36pt)": "超緊湊（36pt）",
+        "Compact (40pt)": "緊湊（40pt）",
+        "Slightly wide (48pt)": "稍寬（48pt）",
+        "Medium (56pt)": "適中（56pt）",
+        "Relaxed (70pt)": "較寬（70pt）",
+        "Wide (84pt)": "寬大（84pt）",
+        "Extra wide (100pt)": "超寬（100pt）",
+        "Button width sets the tappable area around each icon (wider options add a subtle pill backdrop while keeping the icon size); icon spacing sets the non-tappable gap between buttons.": "按鈕寬度決定每個圖示可點擊的熱區大小，加寬後圖示保持原尺寸並帶極淡底襯；圖示間距則是按鈕之間不可點擊的防誤觸縫隙。",
     ]
 }
