@@ -12,7 +12,7 @@
   Dokunarak geçin · çift dokunarak küçültün · uzun basarak çıkın
   <br>
   <a href="https://github.com/hooosberg/DockTouchBar/releases/latest">İndir</a> ·
-  <a href="https://hooosberg.com/apps/docktouchbar">Ürün sayfası</a> ·
+  <a href="https://hooosberg.com/apps/docktouchbar?utm_source=docktouchbar&utm_medium=readme">Ürün sayfası</a> ·
   <a href="https://hooosberg.com/apps/docktouchbar/diary">Derleme günlüğü</a>
 </p>
 
@@ -184,10 +184,10 @@ Büyük bir macOS güncellemesinden sonra, `swift tools/probe-private-api.swift`
 
 ## Lisans
 
-[PolyForm Noncommercial License 1.0.0](../LICENSE) — **kişisel ve diğer ticari olmayan amaçlar** için ücretsiz olarak kullan, kopyala, değiştir ve paylaş. **Ticari kullanım kapsanmamıştır** ve yazardan ayrı bir lisans gerekir; lütfen [hooosberg.com](https://hooosberg.com/) aracılığıyla iletişime geçin.
+[PolyForm Noncommercial License 1.0.0](../LICENSE) — **kişisel ve diğer ticari olmayan amaçlar** için ücretsiz olarak kullan, kopyala, değiştir ve paylaş. **Ticari kullanım kapsanmamıştır** ve yazardan ayrı bir lisans gerekir; lütfen [hooosberg.com](https://hooosberg.com/?utm_source=docktouchbar&utm_medium=readme) aracılığıyla iletişime geçin.
 
 Bu, OSI tarafından onaylanan açık kaynak lisansı değil, kaynak-kullanılabilir bir lisanstır. Gerekli bildiri: Telif Hakkı © 2026 hooosberg.
 
 ## Yazar
 
-**hooosberg** tarafından yapılmış — [hooosberg.com](https://hooosberg.com/) · [GitHub](https://github.com/hooosberg). Size bu kadar dokunuş tasarrufu sağladıysa, lütfen repo'yu ⭐ yapın.
+**hooosberg** tarafından yapılmış — [hooosberg.com](https://hooosberg.com/?utm_source=docktouchbar&utm_medium=readme) · [GitHub](https://github.com/hooosberg). Size bu kadar dokunuş tasarrufu sağladıysa, lütfen repo'yu ⭐ yapın.

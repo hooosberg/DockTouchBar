@@ -7,10 +7,24 @@ enum AppInfo {
     static let fileName = "DockTouchBar"
     static let author = "hooosberg"
     static var productPageURL: URL {
-        URL(string: L10n.isChinese ? "https://hooosberg.com/apps/docktouchbar" : "https://hooosberg.com/en/apps/docktouchbar")!
+        URL(string: L10n.isChinese
+            ? "https://hooosberg.com/apps/docktouchbar?utm_source=docktouchbar&utm_medium=about"
+            : "https://hooosberg.com/en/apps/docktouchbar?utm_source=docktouchbar&utm_medium=about")!
     }
     static var moreAppsURL: URL {
-        URL(string: L10n.isChinese ? "https://hooosberg.com/apps" : "https://hooosberg.com/en/apps")!
+        URL(string: L10n.isChinese
+            ? "https://hooosberg.com/apps?utm_source=docktouchbar&utm_medium=about"
+            : "https://hooosberg.com/en/apps?utm_source=docktouchbar&utm_medium=about")!
+    }
+    static var leanTakeURL: URL {
+        URL(string: L10n.isChinese
+            ? "https://leantake.hooosberg.com/zh?utm_source=docktouchbar&utm_medium=about"
+            : "https://leantake.hooosberg.com/?utm_source=docktouchbar&utm_medium=about")!
+    }
+    static var needleVoxURL: URL {
+        URL(string: L10n.isChinese
+            ? "https://needlevox.hooosberg.com/zh?utm_source=docktouchbar&utm_medium=about"
+            : "https://needlevox.hooosberg.com/?utm_source=docktouchbar&utm_medium=about")!
     }
     static let githubProfileURL = URL(string: "https://github.com/hooosberg")!
     static let repositoryURL = URL(string: "https://github.com/hooosberg/DockTouchBar")!

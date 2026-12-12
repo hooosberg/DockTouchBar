@@ -12,7 +12,7 @@
   Коснитесь для переключения · двойной тап для свёртывания · долгое нажатие для выхода
   <br>
   <a href="https://github.com/hooosberg/DockTouchBar/releases/latest">Скачать</a> ·
-  <a href="https://hooosberg.com/apps/docktouchbar">Страница продукта</a> ·
+  <a href="https://hooosberg.com/apps/docktouchbar?utm_source=docktouchbar&utm_medium=readme">Страница продукта</a> ·
   <a href="https://hooosberg.com/apps/docktouchbar/diary">Дневник разработки</a>
 </p>
 
@@ -184,10 +184,10 @@ assets/                 Изображения README
 
 ## Лицензия
 
-[PolyForm Noncommercial License 1.0.0](../LICENSE) — свободно использовать, копировать, изменять и делиться для **личных и других некоммерческих целей**. **Коммерческое использование не охватывается** и требует отдельной лицензии от автора; пожалуйста, свяжитесь через [hooosberg.com](https://hooosberg.com/).
+[PolyForm Noncommercial License 1.0.0](../LICENSE) — свободно использовать, копировать, изменять и делиться для **личных и других некоммерческих целей**. **Коммерческое использование не охватывается** и требует отдельной лицензии от автора; пожалуйста, свяжитесь через [hooosberg.com](https://hooosberg.com/?utm_source=docktouchbar&utm_medium=readme).
 
 Это лицензия с открытым исходным кодом, а не лицензия, одобренная OSI. Требуемое уведомление: Copyright © 2026 hooosberg.
 
 ## Автор
 
-Создано **hooosberg** — [hooosberg.com](https://hooosberg.com/) · [GitHub](https://github.com/hooosberg). Если это сэкономило вам несколько касаний, пожалуйста ⭐ репо.
+Создано **hooosberg** — [hooosberg.com](https://hooosberg.com/?utm_source=docktouchbar&utm_medium=readme) · [GitHub](https://github.com/hooosberg). Если это сэкономило вам несколько касаний, пожалуйста ⭐ репо.

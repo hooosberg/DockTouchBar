@@ -194,6 +194,15 @@ private struct SettingsView: View {
                 }
             }
             .padding(.top, 3)
+            HStack(spacing: 8) {
+                Text(L10n.tr("同作者搭档：", "Companion Mac apps:"))
+                    .foregroundStyle(.secondary)
+                Link(L10n.tr("LeanTake 录屏", "LeanTake"), destination: AppInfo.leanTakeURL)
+                Text("·").foregroundStyle(.tertiary)
+                Link(L10n.tr("NeedleVox 离线语音", "NeedleVox"), destination: AppInfo.needleVoxURL)
+            }
+            .font(.caption)
+            .padding(.top, 2)
             Text(L10n.tr("如果它对你有帮助，欢迎在 GitHub 上点一个 Star 支持一下。",
                          "If it helps you, a Star on GitHub would mean a lot."))
                 .font(.callout).foregroundStyle(.secondary)

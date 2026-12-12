@@ -12,7 +12,7 @@
   輕點切換 · 連點最小化 · 長按關閉
   <br>
   <a href="https://github.com/hooosberg/DockTouchBar/releases/latest">下載</a> ·
-  <a href="https://hooosberg.com/apps/docktouchbar">產品頁面</a> ·
+  <a href="https://hooosberg.com/apps/docktouchbar?utm_source=docktouchbar&utm_medium=readme">產品頁面</a> ·
   <a href="https://hooosberg.com/apps/docktouchbar/diary">開發日誌</a>
 </p>
 
@@ -184,10 +184,10 @@ assets/                 README 圖像
 
 ## 授權
 
-[PolyForm Noncommercial License 1.0.0](../LICENSE) — 可自由用於**個人和其他非商業用途**的使用、複製、修改和分享。**商業使用不在授權範圍內**，需要從作者獲得單獨授權；請透過 [hooosberg.com](https://hooosberg.com/) 聯繫。
+[PolyForm Noncommercial License 1.0.0](../LICENSE) — 可自由用於**個人和其他非商業用途**的使用、複製、修改和分享。**商業使用不在授權範圍內**，需要從作者獲得單獨授權；請透過 [hooosberg.com](https://hooosberg.com/?utm_source=docktouchbar&utm_medium=readme) 聯繫。
 
 這是原始碼可見授權，不是 OSI 認可的開源授權。必需聲明：Copyright © 2026 hooosberg。
 
 ## 作者
 
-由 **hooosberg** 製作 — [hooosberg.com](https://hooosberg.com/) · [GitHub](https://github.com/hooosberg)。如果這為你省了一些輕點，請 ⭐ 星號支持回購。
+由 **hooosberg** 製作 — [hooosberg.com](https://hooosberg.com/?utm_source=docktouchbar&utm_medium=readme) · [GitHub](https://github.com/hooosberg)。如果這為你省了一些輕點，請 ⭐ 星號支持回購。

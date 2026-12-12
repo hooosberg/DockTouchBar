@@ -12,7 +12,7 @@
   タップで切り替え · ダブルタップで最小化 · 長押しで終了
   <br>
   <a href="https://github.com/hooosberg/DockTouchBar/releases/latest">ダウンロード</a> ·
-  <a href="https://hooosberg.com/apps/docktouchbar">製品ページ</a> ·
+  <a href="https://hooosberg.com/apps/docktouchbar?utm_source=docktouchbar&utm_medium=readme">製品ページ</a> ·
   <a href="https://hooosberg.com/apps/docktouchbar/diary">開発日記</a>
 </p>
 
@@ -184,10 +184,10 @@ assets/                 README 画像
 
 ## ライセンス
 
-[PolyForm Noncommercial License 1.0.0](../LICENSE) — **個人的およびその他の非営利目的** で自由に使用、コピー、変更、共有できます。**商用利用はカバーされていない** ため、著者から別のライセンスが必要です; [hooosberg.com](https://hooosberg.com/) 経由でお問い合わせください。
+[PolyForm Noncommercial License 1.0.0](../LICENSE) — **個人的およびその他の非営利目的** で自由に使用、コピー、変更、共有できます。**商用利用はカバーされていない** ため、著者から別のライセンスが必要です; [hooosberg.com](https://hooosberg.com/?utm_source=docktouchbar&utm_medium=readme) 経由でお問い合わせください。
 
 これはソース利用可能なライセンスであり、OSI 承認のオープンソースライセンスではありません。必須の注記: Copyright © 2026 hooosberg。
 
 ## 著者
 
-**hooosberg** により作成されました — [hooosberg.com](https://hooosberg.com/) · [GitHub](https://github.com/hooosberg)。このアプリがタップを節約できたなら、ぜひリポジトリに ⭐ をください。
+**hooosberg** により作成されました — [hooosberg.com](https://hooosberg.com/?utm_source=docktouchbar&utm_medium=readme) · [GitHub](https://github.com/hooosberg)。このアプリがタップを節約できたなら、ぜひリポジトリに ⭐ をください。

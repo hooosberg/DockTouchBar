@@ -11,8 +11,8 @@
   <br>
   Tap to switch · double-tap to minimize · long-press to quit
   <br>
-  <a href="https://hooosberg.com/en/apps/docktouchbar">Product page</a> ·
-  <a href="https://hooosberg.com/en/apps">More Mac apps</a>
+  <a href="https://hooosberg.com/en/apps/docktouchbar?utm_source=docktouchbar&utm_medium=readme">Product page</a> ·
+  <a href="https://hooosberg.com/en/apps?utm_source=docktouchbar&utm_medium=readme">More Mac apps</a>
 </p>
 
 <p align="center">
@@ -183,6 +183,12 @@ DockTouchBar is better because of these people:
 
 The same list is in the app: **Settings → About → Thanks**.
 
+## Companion Mac Tools
+
+- [**LeanTake**](https://leantake.hooosberg.com/?utm_source=docktouchbar&utm_medium=readme) — 4.6 MB native macOS screen recorder & free virtual camera (zero export wait).
+- [**NeedleVox**](https://needlevox.hooosberg.com/?utm_source=docktouchbar&utm_medium=readme) — ~4 MB offline Mac voice dictation for coding & writing.
+- [**Tedcub**](https://tedcub.hooosberg.com/?utm_source=docktouchbar&utm_medium=readme) — Free MIT open-source local-first AI desktop chat workbench.
+
 ## License
 
-[PolyForm Noncommercial License 1.0.0](LICENSE): free to use, copy, modify and share for **personal and other noncommercial purposes**. Commercial use needs a separate license from the author ([hooosberg.com](https://hooosberg.com/)). This is a source-available license, not an OSI-approved open source license. Copyright © 2026 hooosberg.
+[PolyForm Noncommercial License 1.0.0](LICENSE): free to use, copy, modify and share for **personal and other noncommercial purposes**. Commercial use needs a separate license from the author ([hooosberg.com](https://hooosberg.com/?utm_source=docktouchbar&utm_medium=readme)). This is a source-available license, not an OSI-approved open source license. Copyright © 2026 hooosberg.

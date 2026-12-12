@@ -11,8 +11,8 @@
   <br>
   单击切换 · 双击最小化 · 长按退出
   <br>
-  <a href="https://hooosberg.com/apps/docktouchbar">产品页</a> ·
-  <a href="https://hooosberg.com/apps">更多 Mac 工具</a>
+  <a href="https://hooosberg.com/apps/docktouchbar?utm_source=docktouchbar&utm_medium=readme">产品页</a> ·
+  <a href="https://hooosberg.com/apps?utm_source=docktouchbar&utm_medium=readme">更多 Mac 工具</a>
 </p>
 
 <p align="center">
@@ -183,6 +183,12 @@ DockTouchBar 因为以下这些人而变得更好：
 
 App 内也有同样的名单：**设置 → 关于 → 致谢**。
 
+## 同作者 Mac 搭档工具
+
+- [**恰录 LeanTake**](https://leantake.hooosberg.com/zh?utm_source=docktouchbar&utm_medium=readme) — 4.6 MB 原生 Mac 轻量录屏与免费虚拟摄像头（零导出等待）。
+- [**轻声说 NeedleVox**](https://needlevox.hooosberg.com/zh?utm_source=docktouchbar&utm_medium=readme) — ~4 MB 离线极速 Mac 语音录入工具。
+- [**Tedcub**](https://tedcub.hooosberg.com/zh?utm_source=docktouchbar&utm_medium=readme) — 免费开源本地多角色 AI 像素群聊工作台。
+
 ## 许可证
 
-[PolyForm Noncommercial License 1.0.0](../LICENSE)：可免费用于**个人及其他非商业用途**，包括使用、复制、修改和分享。**商业使用需要另行向作者取得授权**，请通过 [hooosberg.com](https://hooosberg.com/) 联系。这是“源码可见”（source-available）许可证，不是 OSI 认可的开源许可证。Copyright © 2026 hooosberg。
+[PolyForm Noncommercial License 1.0.0](../LICENSE)：可免费用于**个人及其他非商业用途**，包括使用、复制、修改和分享。**商业使用需要另行向作者取得授权**，请通过 [hooosberg.com](https://hooosberg.com/?utm_source=docktouchbar&utm_medium=readme) 联系。这是“源码可见”（source-available）许可证，不是 OSI 认可的开源许可证。Copyright © 2026 hooosberg。

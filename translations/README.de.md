@@ -12,7 +12,7 @@
   Tippen zum Wechseln · Doppeltippen zum Minimieren · Lange drücken zum Beenden
   <br>
   <a href="https://github.com/hooosberg/DockTouchBar/releases/latest">Download</a> ·
-  <a href="https://hooosberg.com/apps/docktouchbar">Produktseite</a> ·
+  <a href="https://hooosberg.com/apps/docktouchbar?utm_source=docktouchbar&utm_medium=readme">Produktseite</a> ·
   <a href="https://hooosberg.com/apps/docktouchbar/diary">Build-Tagebuch</a>
 </p>
 
@@ -184,10 +184,10 @@ Führen Sie nach einem großen macOS-Update `swift tools/probe-private-api.swift
 
 ## Lizenz
 
-[PolyForm Noncommercial License 1.0.0](../LICENSE) — kostenlos zu verwenden, kopieren, ändern und weitergeben für **persönliche und andere nichtkommerzielle Zwecke**. **Kommerzielle Nutzung ist nicht abgedeckt** und benötigt eine separate Lizenz vom Autor; bitte kontaktieren Sie via [hooosberg.com](https://hooosberg.com/).
+[PolyForm Noncommercial License 1.0.0](../LICENSE) — kostenlos zu verwenden, kopieren, ändern und weitergeben für **persönliche und andere nichtkommerzielle Zwecke**. **Kommerzielle Nutzung ist nicht abgedeckt** und benötigt eine separate Lizenz vom Autor; bitte kontaktieren Sie via [hooosberg.com](https://hooosberg.com/?utm_source=docktouchbar&utm_medium=readme).
 
 Dies ist eine quellenverfügbare Lizenz, keine OSI-genehmigte Open-Source-Lizenz. Erforderlicher Hinweis: Copyright © 2026 hooosberg.
 
 ## Autor
 
-Hergestellt von **hooosberg** — [hooosberg.com](https://hooosberg.com/) · [GitHub](https://github.com/hooosberg). Wenn dies Ihnen einige Tippen sparte, bitte ⭐ das Repositorium.
+Hergestellt von **hooosberg** — [hooosberg.com](https://hooosberg.com/?utm_source=docktouchbar&utm_medium=readme) · [GitHub](https://github.com/hooosberg). Wenn dies Ihnen einige Tippen sparte, bitte ⭐ das Repositorium.

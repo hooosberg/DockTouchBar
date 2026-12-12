@@ -12,7 +12,7 @@
   탭하여 전환 · 이중 탭하여 최소화 · 길게 누르면 종료
   <br>
   <a href="https://github.com/hooosberg/DockTouchBar/releases/latest">다운로드</a> ·
-  <a href="https://hooosberg.com/apps/docktouchbar">제품 페이지</a> ·
+  <a href="https://hooosberg.com/apps/docktouchbar?utm_source=docktouchbar&utm_medium=readme">제품 페이지</a> ·
   <a href="https://hooosberg.com/apps/docktouchbar/diary">개발 일지</a>
 </p>
 
@@ -184,10 +184,10 @@ assets/                 README 이미지
 
 ## 라이선스
 
-[PolyForm Noncommercial License 1.0.0](../LICENSE) — **개인 및 기타 비상업적 목적**으로 자유롭게 사용, 복사, 수정 및 공유 가능. **상업용은 포함되지 않으며** 저자로부터 별도의 라이선스가 필요합니다; [hooosberg.com](https://hooosberg.com/)을 통해 연락주세요.
+[PolyForm Noncommercial License 1.0.0](../LICENSE) — **개인 및 기타 비상업적 목적**으로 자유롭게 사용, 복사, 수정 및 공유 가능. **상업용은 포함되지 않으며** 저자로부터 별도의 라이선스가 필요합니다; [hooosberg.com](https://hooosberg.com/?utm_source=docktouchbar&utm_medium=readme)을 통해 연락주세요.
 
 이는 OSI 승인 오픈 소스 라이선스가 아닌 소스 사용 가능 라이선스입니다. 필수 고지: 저작권 © 2026 hooosberg.
 
 ## 저자
 
-**hooosberg**에 의해 만들어졌습니다 — [hooosberg.com](https://hooosberg.com/) · [GitHub](https://github.com/hooosberg). 이것이 몇 번의 탭을 절약해 주었다면, 저장소에 ⭐를 부탁드립니다.
+**hooosberg**에 의해 만들어졌습니다 — [hooosberg.com](https://hooosberg.com/?utm_source=docktouchbar&utm_medium=readme) · [GitHub](https://github.com/hooosberg). 이것이 몇 번의 탭을 절약해 주었다면, 저장소에 ⭐를 부탁드립니다.
