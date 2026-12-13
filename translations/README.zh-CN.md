@@ -135,6 +135,14 @@ Pock 等同类工具也能把 Dock 放到 Touch Bar 上，但 Pock 长期停更�
 
 ## 安装
 
+**Homebrew（推荐）：**
+
+```bash
+brew install --cask hooosberg/tap/docktouchbar
+```
+
+**或手动下载 DMG：**
+
 1. 到 [Releases](https://github.com/hooosberg/DockTouchBar/releases/latest) 下载 `DockTouchBar-<版本>.dmg`。
 2. 将 **DockTouchBar** 拖到 **Applications** 中，然后启动它。
 

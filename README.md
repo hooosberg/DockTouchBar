@@ -135,6 +135,14 @@ If DockTouchBar is useful to you, a ⭐ Star on GitHub is the best way to say th
 
 ## Install
 
+**Homebrew (recommended):**
+
+```bash
+brew install --cask hooosberg/tap/docktouchbar
+```
+
+**Or manual DMG:**
+
 1. Download `DockTouchBar-<version>.dmg` from [Releases](https://github.com/hooosberg/DockTouchBar/releases/latest).
 2. Drag **DockTouchBar** onto **Applications** and launch it.
 
