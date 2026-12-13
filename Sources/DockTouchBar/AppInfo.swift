@@ -40,8 +40,8 @@ enum AppInfo {
 
     static let contributors: [Contributor] = [
         Contributor(handle: "justdesigncn-dot",
-                    zh: "提出拆分“点击热区”与“防误触间距”，促成多档按钮宽度（36–100pt）与宽热区淡底衬，已在 1.32 实现（#13）",
-                    en: "Proposed separating tappable button width from anti-misclick spacing, leading to configurable button width tiers (36–100pt) and a subtle pill backdrop in 1.32 (#13)"),
+                    zh: "提出拆分“点击热区”与“防误触间距”，促成多档按钮宽度与淡底衬（#13）；建议左端个人角标、中心亮两侧稳的视觉层次、全局控制键与防休眠咖啡杯，在 1.33 落地为模块化选配与单键连续调节（#15）",
+                    en: "Proposed separating tappable width from spacing (#13); suggested the left badge, visual hierarchy, global controls, and keep-awake coffee cup, adapted in 1.33 as modular options with single-key continuous controls (#15)"),
         Contributor(handle: "thierry-laval",
                     zh: "可在程序坞隐藏图标（PR #5）· 按住 ⌥ 长按强制退出（PR #6）· 通用二进制构建回退（PR #7）· 设置页权限状态自动刷新（PR #11）· 法语翻译补全（PR #12）",
                     en: "Hide the Dock icon (PR #5) · Hold ⌥ while long-pressing to force quit (PR #6) · Universal build fallback (PR #7) · Settings permission status refresh (PR #11) · Complete French translations (PR #12)"),

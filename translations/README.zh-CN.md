@@ -18,7 +18,7 @@
 <p align="center">
   <a href="https://github.com/hooosberg/DockTouchBar/releases/latest"><strong>⬇ 下载 DockTouchBar</strong></a>
   <br>
-  <sub>一个 App，一个下载。个人使用免费。</sub>
+  <sub>一个 App，一个下载。MIT 协议开源免费。</sub>
 </p>
 
 <p align="center">
@@ -41,7 +41,7 @@
   <img src="https://img.shields.io/badge/Apple%20silicon-tested-2e7d32.svg" alt="Apple 芯片：已实测">
   <img src="https://img.shields.io/badge/Intel-untested-f9a825.svg" alt="Intel：未实测">
   <img src="https://img.shields.io/badge/Swift-AppKit-F05138.svg" alt="Swift + AppKit">
-  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-1e88e5.svg" alt="PolyForm Noncommercial">
+  <img src="https://img.shields.io/badge/license-MIT-1e88e5.svg" alt="MIT License">
 </p>
 
 ## 这是什么
@@ -51,6 +51,12 @@ DockTouchBar 把 Dock 放到 Touch Bar 上：单击、双击、长按。如果�
 **下载：** [Releases 页面](https://github.com/hooosberg/DockTouchBar/releases/latest)，文件 `DockTouchBar-<版本>.dmg`。
 
 *之前用过 DockTouchBar Vibe？* 它已经并入本 App（1.24 及以后版本），所以现在只有一个 App、一份代码、一条发布线。下载 DockTouchBar，然后退出并删除 Vibe。已经配对的智能体继续有效；设置不会自动带过来。
+
+![DockTouchBar 1.33 默认极简布局](../assets/touchbar.png)
+*1.33 默认极简布局：中间 App 列表保持全亮居中，右侧精简为 3 枚压暗（`0.55`）像素控制键——单键太阳亮度、单键喇叭音量、窗口居中 / 最大化。*
+
+![DockTouchBar 1.33 模块化选配布局](../assets/touchbar-modular.png)
+*可选模块化布局：左侧复用季节配色的 8-bit 像素角标（名字 + 自动 `16×16` 像素化头像，同步压暗 `0.55`）与可选咖啡杯（歇一会儿 / 按住 1 秒防休眠）。*
 
 ![Touch Bar 上的 DockTouchBar](../assets/touchbar-idle.gif)
 *空闲状态：应用图标贴底对齐，右上角有状态小圆点（前台应用为红色）；像素风咖啡杯，杯口有动态蒸汽。*
@@ -68,10 +74,13 @@ DockTouchBar 把 Dock 放到 Touch Bar 上：单击、双击、长按。如果�
 | **⌥ + 长按** | **强制退出**无响应的 App（访达除外） |
 | **垃圾桶** | 单击在访达中打开；双击最小化；长按关闭 |
 | **左右滑动** | 图标放不下时滚动 |
-| **咖啡杯**（右端） | 歇一会儿：暂时隐藏 Dock，把 Touch Bar 还给系统（亮度、音量）。10–60 秒后自动恢复 |
+| **亮度按钮**（右侧） | 单击调亮屏幕；按住约 0.3 秒弹出提示并连续调暗，松手即停（太阳随亮度呈现小 / 中 / 大三档） |
+| **音量按钮**（右侧） | 单击调高默认输出设备音量（静音时自动恢复）；按住连续调低直至静音（喇叭随状态在静音斜线与 1 / 2 / 3 道声波间同步） |
+| **咖啡杯**（默认关闭，可在设置开启） | 可在设置里切换为 **歇一会儿**（隐藏 Dock 并把 Touch Bar 还给系统 10–60 秒）或 **保持唤醒**（防止息屏休眠；按住 1 秒切换防 Touch ID 误触，支持仅接电源时自动生效） |
 | **居中 / 最大化按钮**（最右边） | 把最前面的 App 窗口居中；再点一下最大化，再点一下回到居中。需要辅助功能权限 |
+| **个人角标**（默认关闭，可在设置开启） | 最左端季节像素角标，支持中英文像素昵称与自动 `16×16` 8-bit 像素化头像，与右侧同步压暗（`0.55`）让中间 App 列表最亮 |
 
-菜单栏菜单：在 Touch Bar 上显示 Dock、只显示正在运行的 App、图标居中、显示居中 / 最大化按钮、在程序坞中隐藏图标、登录时启动、设置…。**设置**里有：图标位置（靠左 / 居中 / 靠右）、按钮宽度（36–100pt 共 7 档，加宽后带极淡圆角底衬标出热区）、图标间距（0–24pt）、咖啡杯时长、居中窗口大小、双击、长按时间与季节、让位给系统 Touch Bar 控制（截图 / 录屏和 Fn，带一个自动核对定时器：万一没收到“让位结束”，Dock 会自己回来）、语言（12 种）、辅助功能状态，以及“为什么看不到 Dock？”诊断。其他页面：**配对智能体**、**使用说明**、**关于**（含致谢）。
+菜单栏菜单：在 Touch Bar 上显示 Dock、只显示正在运行的 App、图标居中、显示居中 / 最大化按钮、在程序坞中隐藏图标、登录时启动、设置…。**设置**里有：图标位置（靠左 / 居中 / 靠右）、按钮宽度（36–100pt 共 7 档，加宽后带极淡圆角底衬标出热区）、图标间距（0–24pt）、右侧模块化控制键（单键亮度、单键音量、咖啡杯模式：关闭 / 歇一会儿 / 保持唤醒与仅接电源选项、居中 / 最大化）、左侧可选个人角标（昵称 + `16×16` 8-bit 像素头像）、居中窗口大小、双击、长按时间与季节、让位给系统 Touch Bar 控制（截图 / 录屏和 Fn，带一个自动核对定时器：万一没收到“让位结束”，Dock 会自己回来）、语言（12 种）、辅助功能状态，以及“为什么看不到 Dock？”诊断。其他页面：**配对智能体**、**使用说明**、**关于**（含致谢）。
 
 **在程序坞中隐藏图标：** 设置 → 通用 → *在程序坞中隐藏图标*，App 会继续在后台运行，只保留菜单栏图标。
 
@@ -183,7 +192,7 @@ DockTouchBar 因为以下这些人而变得更好：
 
 | 贡献者 | 贡献 |
 |---|---|
-| [@justdesigncn-dot](https://github.com/justdesigncn-dot) | 提出拆分“点击热区”与“防误触间距”，促成多档按钮宽度（36–100pt）与宽热区淡底衬，已在 1.32 实现（#13） |
+| [@justdesigncn-dot](https://github.com/justdesigncn-dot) | 提出拆分“点击热区”与“防误触间距”（#13）；建议左端个人角标、中心亮两侧稳的视觉层次、全局控制键与防休眠咖啡杯，在 1.33 落地为模块化选配与单键连续调节（#15） |
 | [@thierry-laval](https://github.com/thierry-laval) | 在程序坞中隐藏图标（PR #5）· 长按时按住 ⌥ 强制退出（PR #6）· 通用二进制构建回退到原生构建系统（PR #7） |
 | [@1dea193073](https://github.com/1dea193073) | 改进智能体配对诊断，区分演示与真实活动（PR #3） |
 | [@Aserti2](https://github.com/Aserti2) | 提出希望能隐藏 Dock 图标的需求（#4） |
@@ -200,4 +209,4 @@ App 内也有同样的名单：**设置 → 关于 → 致谢**。
 
 ## 许可证
 
-[PolyForm Noncommercial License 1.0.0](../LICENSE)：可免费用于**个人及其他非商业用途**，包括使用、复制、修改和分享。**商业使用需要另行向作者取得授权**，请通过 [hooosberg.com](https://hooosberg.com/?utm_source=docktouchbar&utm_medium=readme) 联系。这是“源码可见”（source-available）许可证，不是 OSI 认可的开源许可证。Copyright © 2026 hooosberg。
+[MIT License](../LICENSE) — Copyright © 2026 hooosberg。标准开源软件：可自由使用、复制、修改、合并、出版、分发、再授权和/或销售副本。

@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import ServiceManagement
+import UniformTypeIdentifiers
 
 /// 设置窗口，三页：设置（所有选项）、使用说明、关于（介绍、更新、作者链接）。
 /// 每次打开都重新创建内容，这样切换语言后再打开就是新语言。
@@ -121,12 +122,26 @@ private struct SettingsView: View {
 
     private var buttons: [Usage] {
         [
-            Usage(icon: .pixels([PixelIcon.coffee.first], scale: 1.5), title: L10n.tr("咖啡杯", "Coffee cup"),
-                  detail: L10n.tr("歇一会儿：Dock 暂时隐藏、系统控制条（亮度、音量）回来，稍后自动恢复，时长在设置里调整。也可以在菜单栏菜单里取消勾选“在 Touch Bar 上显示 Dock”。",
-                                  "Take a break: the Dock hides for a moment and the system controls (brightness, volume) come back, then it returns on its own (set the time in Settings). Or untick “Show Dock on Touch Bar” in the menu bar menu.")),
-            Usage(icon: .pixels([PixelIcon.center, PixelIcon.maximize], scale: 1), title: L10n.tr("窗口居中 / 最大化", "Center / maximize"),
+            Usage(icon: .pixels([PixelIcon.brightnessDown, PixelIcon.brightnessUp], scale: 1),
+                  title: L10n.tr("屏幕亮度（单键控制）", "Display brightness (single key)"),
+                  detail: L10n.tr("单击调亮一格，按住不放弹出左侧季节像素提示后自动连续调暗，松手即停；太阳图标随当前亮度在小、中、大三档之间同步切换（最低保持小太阳）。无需任何权限。",
+                                  "Tap to brighten one step; press and hold to show the left seasonal pixel hint and dim continuously until released. The pixel sun updates across small, medium, and large levels (minimum stays small). No permissions required.")),
+            Usage(icon: .pixels([PixelIcon.volumeMuted, PixelIcon.volumeUp], scale: 1),
+                  title: L10n.tr("系统音量（单键控制）", "System volume (single key)"),
+                  detail: L10n.tr("单击调高一格（静音时自动恢复音量），按住不放弹出左侧季节像素提示后自动连续调低直至静音，松手即停；图标随当前默认输出设备在静音斜线与 1/2/3 道声波间实时同步（外接显示器、耳机切换后自动跟随）。",
+                                  "Tap to raise one step (automatically unmutes); press and hold to show the left seasonal pixel hint and lower continuously down to mute. Follows the active default output device and syncs across slashed mute and 1/2/3 wave icons.")),
+            Usage(icon: .pixels([PixelIcon.center, PixelIcon.maximize], scale: 1),
+                  title: L10n.tr("窗口居中 / 最大化", "Center / maximize"),
                   detail: L10n.tr("把最前面 App 的窗口居中；已经居中时再点一下最大化（铺满可用区域，不是原生全屏），再点回到居中。你自己拖过或换了 App，就先居中。需要辅助功能权限。",
                                   "Center the frontmost app's window. When it is already centered, the next tap maximizes it (fills the usable area, not native full screen), and the next one centers it again. If you moved the window or switched apps, it centers first. Needs Accessibility permission.")),
+            Usage(icon: .pixels([PixelIcon.coffee.first], scale: 1.5),
+                  title: L10n.tr("咖啡杯（可选）", "Coffee cup (optional)"),
+                  detail: L10n.tr("默认关闭以保持右侧极简；在设置里可开启为「歇一会儿」（临时把 Touch Bar 还给系统）或「保持唤醒」（开启时咖啡杯持续冒热气、关闭或电池暂停时静止无热气；按住 1 秒并带左侧季节像素倒计时切换，支持仅接电源时生效并跨重启记忆）。",
+                                  "Off by default to keep the right bar minimal. In Settings, choose “Take a break” (temporarily yield Touch Bar to the system) or “Keep awake” (steaming coffee when active, still cup when off or paused on battery; hold 1s with the left seasonal countdown to toggle, with optional AC-only mode across restarts).")),
+            Usage(icon: .symbol("person.crop.rectangle"),
+                  title: L10n.tr("左侧个人角标（可选）", "Left personal badge (optional)"),
+                  detail: L10n.tr("默认关闭；可在设置里输入中英文昵称或选择头像（自动转为 16×16 8-bit 像素画），复用当前季节像素渐变背景并同步压暗约 55%，与右侧功能键一起把视觉焦点留给中间 App 列表；点击角标直接打开设置。",
+                                  "Off by default; enter a CJK/Latin name or pick an image (auto-converted to a 16×16 8-bit sprite). Reuses the active seasonal pixel gradient and dims to ~55% opacity alongside the right controls so center app icons stay brightest. Tap to open Settings.")),
         ]
     }
 
@@ -235,8 +250,8 @@ private struct SettingsView: View {
             .frame(height: 96)
 
             Spacer(minLength: 14)
-            Text(L10n.tr("© 2026 \(AppInfo.author) · 个人使用免费，商业使用需另行授权",
-                         "© 2026 \(AppInfo.author) · Free for personal use, commercial use requires a separate license"))
+            Text(L10n.tr("© 2026 \(AppInfo.author) · MIT 开源协议",
+                         "© 2026 \(AppInfo.author) · MIT License"))
                 .font(.caption).foregroundStyle(.tertiary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -411,7 +426,7 @@ private struct SettingsView: View {
         ScrollView {
         VStack(alignment: .leading, spacing: 14) {
             section(L10n.tr("在图标上", "On the icons"), gestures)
-            section(L10n.tr("右侧的按钮", "The buttons on the right"), buttons)
+            section(L10n.tr("右侧按钮与角标", "Buttons & badge"), buttons)
             section(L10n.tr("AI 智能体", "AI agents"), agents)
             section(L10n.tr("其他", "More"), tips)
             Text(L10n.tr("需要的权限只有“辅助功能”，在“设置”页的“权限”里能看到状态、点一下去开启。开关开着但设置里仍显示“未开启”：在 系统设置 → 隐私与安全性 → 辅助功能 里删掉 DockTouchBar，再重新添加并打开。",
@@ -505,10 +520,18 @@ private struct SettingsForm: View {
     @AppStorage(SettingsKey.yieldRecheck) private var yieldRecheck = 5
     @AppStorage(SettingsKey.tileWidth) private var tileWidth = 40
     @AppStorage(SettingsKey.iconSpacing) private var spacing = 4
+    @AppStorage(SettingsKey.showBrightnessButtons) private var showBrightnessButtons = true
+    @AppStorage(SettingsKey.showVolumeButtons) private var showVolumeButtons = true
+    @AppStorage(SettingsKey.coffeeMode) private var coffeeModeRaw = CoffeeButtonMode.off.rawValue
+    @AppStorage(SettingsKey.keepAwakeEnabled) private var keepAwakeEnabled = false
+    @AppStorage(SettingsKey.keepAwakeACOnly) private var keepAwakeACOnly = false
     @AppStorage(SettingsKey.showCenterButton) private var showCenterButton = true
     @AppStorage(SettingsKey.centerHeight) private var centerHeight = 80
     @AppStorage(SettingsKey.centerWidth) private var centerWidth = 0
     @AppStorage(SettingsKey.hideSeconds) private var hideSeconds = 20
+    @AppStorage(SettingsKey.showBadge) private var showBadge = false
+    @AppStorage(SettingsKey.badgeName) private var badgeName = ""
+    @AppStorage(SettingsKey.badgeAvatarVersion) private var badgeAvatarVersion = 0
     @AppStorage(SettingsKey.doubleTapMinimize) private var doubleTap = true
     @AppStorage(SettingsKey.longPressSeconds) private var longPress = 3
     @AppStorage(QuitHintTheme.defaultsKey) private var theme = QuitHintTheme.spring.rawValue
@@ -550,13 +573,68 @@ private struct SettingsForm: View {
                 Text(L10n.tr("按钮宽度决定每个图标可点击的热区大小，加宽后图标保持原尺寸并带极淡底衬；图标间距则是按钮之间不可点击的防误触缝隙。",
                              "Button width sets the tappable area around each icon (wider options add a subtle pill backdrop while keeping the icon size); icon spacing sets the non-tappable gap between buttons."))
                     .font(.caption).foregroundStyle(.secondary)
-                Picker(L10n.tr("点咖啡杯后临时隐藏", "Hide after tapping the coffee cup"), selection: $hideSeconds) {
-                    ForEach(SettingsOptions.hide, id: \.self) { Text(L10n.tr("\($0) 秒", "\($0) s")).tag($0) }
+            }
+
+            Section(L10n.tr("右侧功能区", "Right-side buttons")) {
+                Toggle(L10n.tr("屏幕亮度（单击调亮 / 长按连续调暗）", "Display brightness (tap to brighten, hold to dim continuously)"), isOn: $showBrightnessButtons)
+                Toggle(L10n.tr("系统音量（单击调高 / 长按连续调低）", "System volume (tap to raise, hold to lower continuously)"), isOn: $showVolumeButtons)
+                Toggle(L10n.tr("窗口居中 / 最大化", "Center / maximize window"), isOn: $showCenterButton)
+                Picker(L10n.tr("咖啡杯按钮", "Coffee cup button"), selection: $coffeeModeRaw) {
+                    Text(L10n.tr("不显示（推荐极简）", "Off (minimal default)")).tag(CoffeeButtonMode.off.rawValue)
+                    Text(L10n.tr("歇一会儿（临时让位系统条）", "Take a break (yield to system)")).tag(CoffeeButtonMode.takeBreak.rawValue)
+                    Text(L10n.tr("保持唤醒（防休眠）", "Keep awake (prevent sleep)")).tag(CoffeeButtonMode.keepAwake.rawValue)
                 }
+                if coffeeModeRaw == CoffeeButtonMode.takeBreak.rawValue {
+                    Picker(L10n.tr("点咖啡杯后临时隐藏", "Hide after tapping the coffee cup"), selection: $hideSeconds) {
+                        ForEach(SettingsOptions.hide, id: \.self) { Text(L10n.tr("\($0) 秒", "\($0) s")).tag($0) }
+                    }
+                }
+                if coffeeModeRaw == CoffeeButtonMode.keepAwake.rawValue {
+                    Toggle(L10n.tr("保持唤醒已开启（在 Touch Bar 按住 1 秒切换）", "Keep awake active (hold 1s on Touch Bar to toggle)"),
+                           isOn: $keepAwakeEnabled)
+                    Toggle(L10n.tr("仅接电源时生效（切到电池自动暂停）", "Only while on AC power (pauses on battery)"),
+                           isOn: $keepAwakeACOnly)
+                }
+                Text(L10n.tr("中间 App 列表保持最亮作为视觉主体，左右两侧功能键与角标同步压暗（约 55% 透明度）；可按需增减右侧控件。",
+                             "Center app icons stay brightest while left badge and right controls are dimmed (~55% opacity); customize which buttons appear here."))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
+            Section(L10n.tr("左侧个人角标", "Left personal badge")) {
+                Toggle(L10n.tr("显示左侧个人角标", "Show left personal badge"), isOn: $showBadge)
+                if showBadge {
+                    TextField(L10n.tr("显示名字", "Display name"), text: $badgeName)
+                    HStack(spacing: 10) {
+                        let _ = badgeAvatarVersion
+                        if let avatar = BadgeAvatarStorage.loadImage() {
+                            Image(nsImage: avatar)
+                                .interpolation(.none)
+                                .resizable()
+                                .aspectRatio(contentMode: .fit)
+                                .frame(width: 24, height: 24)
+                        } else {
+                            RoundedRectangle(cornerRadius: 4)
+                                .fill(Color.secondary.opacity(0.18))
+                                .frame(width: 24, height: 24)
+                                .overlay(Image(systemName: "person.fill").font(.caption).foregroundStyle(.secondary))
+                        }
+                        Button(L10n.tr("选择头像…", "Choose avatar…")) {
+                            pickAvatarImage()
+                        }
+                        if BadgeAvatarStorage.loadImage() != nil {
+                            Button(L10n.tr("清除头像", "Clear")) {
+                                BadgeAvatarStorage.clear()
+                            }
+                            .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                Text(L10n.tr("默认关闭以保持基础版极简；开启后自动复用当前季节像素画渐变风格并同步压暗（支持中英文名称与 16×16 8-bit 头像转换），点击角标可直接打开设置。",
+                             "Off by default to keep the Touch Bar minimal; renders your name (CJK & Latin) and 16×16 8-bit converted avatar in the active seasonal pixel style, dimmed to match right controls. Tap the badge to open Settings."))
+                    .font(.caption).foregroundStyle(.secondary)
             }
 
             Section(L10n.tr("窗口居中 / 最大化", "Center / maximize")) {
-                Toggle(L10n.tr("显示“窗口居中 / 最大化”按钮", "Show the center / maximize button"), isOn: $showCenterButton)
                 Picker(L10n.tr("居中窗口的高度", "Centered window height"), selection: $centerHeight) {
                     ForEach(SettingsOptions.height, id: \.self) {
                         Text(L10n.tr("屏幕高度的 \($0)%", "\($0)% of screen height")).tag($0)
@@ -655,6 +733,16 @@ private struct SettingsForm: View {
         case 84: return L10n.tr("宽大（84pt）", "Wide (84pt)")
         case 100: return L10n.tr("超宽（100pt）", "Extra wide (100pt)")
         default: return "\(width)pt"
+        }
+    }
+
+    private func pickAvatarImage() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.image]
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        if panel.runModal() == .OK, let url = panel.url {
+            _ = BadgeAvatarStorage.save(from: url)
         }
     }
 }

@@ -6,8 +6,23 @@ import glob, json, sys
 ESC = {'n': '\n', 't': '\t', '"': '"', '\\': '\\', "'": "'", '0': '\0', 'r': '\r'}
 
 def parse_literal(src, i):
-    """src[i] 必须是引号。返回 (模板, 下一个位置)。"""
+    """src[i] 必须是引号（支持单引号 \"...\" 和多行 \"\"\"...\"\"\"）。返回 (模板, 下一个位置)。"""
     assert src[i] == '"', src[i:i+40]
+    if src[i:i+3] == '"""':
+        i += 3
+        if src[i] == '\n':
+            i += 1
+        end = src.index('"""', i)
+        # 找关闭 """ 所在行的缩进前缀，按 Swift 多行字面量规则剥离每行公共缩进。
+        line_start = src.rfind('\n', 0, end) + 1
+        indent = src[line_start:end]
+        raw = src[i:end]
+        if raw.endswith('\n' + indent):
+            raw = raw[:-len('\n' + indent)]
+        lines = []
+        for line in raw.split('\n'):
+            lines.append(line[len(indent):] if line.startswith(indent) else line)
+        return '\n'.join(lines), end + 3
     i += 1
     out, n = [], 0
     while src[i] != '"':

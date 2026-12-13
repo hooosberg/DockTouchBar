@@ -10,6 +10,11 @@ enum SettingsKey {
     static let yieldFunctionRow = "yieldFunctionRow"
     static let longPressSeconds = "longPressSeconds"
     static let hideSeconds = "hideSeconds"
+    static let showBrightnessButtons = "showBrightnessButtons"
+    static let showVolumeButtons = "showVolumeButtons"
+    static let coffeeMode = "coffeeMode"
+    static let keepAwakeEnabled = "keepAwakeEnabled"
+    static let keepAwakeACOnly = "keepAwakeACOnly"
     static let showCenterButton = "showCenterButton"
     static let centerHeight = "centerHeightPercent"
     static let centerWidth = "centerWidthPercent"
@@ -21,12 +26,19 @@ enum SettingsKey {
     static let hideDockIcon = "hideDockIcon"
     static let iconAlignment = "iconAlignment"
     static let yieldRecheck = "yieldRecheckSeconds"
+    static let showBadge = "showBadge"
+    static let badgeName = "badgeName"
+    static let badgeAvatarVersion = "badgeAvatarVersion"
 
     static let defaults: [String: Any] = [
         enabled: true, showPinned: true, doubleTapMinimize: true, longPressSeconds: 3,
-        yieldCapture: true, yieldFunctionRow: true, hideSeconds: 20, showCenterButton: true,
-        centerHeight: 80, centerWidth: 0, tileWidth: 40, iconSpacing: 4, centerIcons: true, agentStatus: true,
+        yieldCapture: true, yieldFunctionRow: true, hideSeconds: 20,
+        showBrightnessButtons: true, showVolumeButtons: true,
+        coffeeMode: CoffeeButtonMode.off.rawValue, keepAwakeEnabled: false, keepAwakeACOnly: false,
+        showCenterButton: true, centerHeight: 80, centerWidth: 0,
+        tileWidth: 40, iconSpacing: 4, centerIcons: true, agentStatus: true,
         hideDockIcon: false, yieldRecheck: 5,
+        showBadge: false, badgeName: "", badgeAvatarVersion: 0,
     ]
 }
 

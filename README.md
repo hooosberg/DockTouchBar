@@ -18,7 +18,7 @@
 <p align="center">
   <a href="https://github.com/hooosberg/DockTouchBar/releases/latest"><strong>⬇ Download DockTouchBar</strong></a>
   <br>
-  <sub>One app, one download. Free for personal use.</sub>
+  <sub>One app, one download. Open source under the MIT License.</sub>
 </p>
 
 <p align="center">
@@ -41,7 +41,7 @@
   <img src="https://img.shields.io/badge/Apple%20silicon-tested-2e7d32.svg" alt="Apple silicon: tested">
   <img src="https://img.shields.io/badge/Intel-untested-f9a825.svg" alt="Intel: untested">
   <img src="https://img.shields.io/badge/Swift-AppKit-F05138.svg" alt="Swift + AppKit">
-  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-1e88e5.svg" alt="PolyForm Noncommercial">
+  <img src="https://img.shields.io/badge/license-MIT-1e88e5.svg" alt="MIT License">
 </p>
 
 ## What it is
@@ -51,6 +51,12 @@ DockTouchBar puts your Dock on the Touch Bar: tap, double-tap, long-press. If yo
 **Download:** [Releases](https://github.com/hooosberg/DockTouchBar/releases/latest) → `DockTouchBar-<version>.dmg`.
 
 *Used "DockTouchBar Vibe" before?* It has been merged into this app (1.24 and later), so there is now one app, one codebase, one release line. Download DockTouchBar, then quit and delete Vibe. Agents you already paired keep working; settings are not carried over.
+
+![DockTouchBar default minimal layout](assets/touchbar.png)
+*v1.33 default layout: centered full-brightness app list with dimmed (`0.55`) right-side controls — single-key sun brightness, single-key speaker volume, and window center / maximize.*
+
+![DockTouchBar modular badge and keep-awake coffee cup](assets/touchbar-modular.png)
+*Optional modular layout: left-edge seasonal 8-bit pixel badge (name + automatic `16×16` dithered avatar, dimmed `0.55`) and optional coffee cup (Take a break or 1s-hold Keep awake).*
 
 ![DockTouchBar on the Touch Bar](assets/touchbar-idle.gif)
 *Idle: apps aligned to the bottom with a top-right badge dot (red for the frontmost app); a pixel-art coffee cup with live steam.*
@@ -68,10 +74,13 @@ DockTouchBar puts your Dock on the Touch Bar: tap, double-tap, long-press. If yo
 | **⌥ + long-press** | **Force quit** a frozen app (not Finder) |
 | **Trash** | Tap opens it in Finder; double-tap minimizes; long-press closes |
 | **Swipe** | Scroll when the icons don't all fit |
-| **Coffee cup** (right end) | Take a break: hide the Dock and hand the Touch Bar back to the system (brightness, volume). It returns on its own after 10–60 s |
+| **Brightness button** (right) | Tap to raise screen brightness; hold (~0.3 s + countdown) to dim continuously until released (sun icon adapts across small / medium / large) |
+| **Volume button** (right) | Tap to raise default output volume (unmutes automatically); hold to lower continuously down to mute (speaker icon adapts across muted slash and 1 / 2 / 3 sound waves) |
+| **Coffee cup** (optional, off by default) | Switch in Settings between **Take a break** (hide Dock and restore system bar for 10–60 s) and **Keep awake** (prevent idle display sleep; hold 1 s to toggle near Touch ID, with optional AC-power-only pause/resume) |
 | **Center / maximize button** (far right) | Center the frontmost window; tap again to maximize, and again to center. Needs Accessibility permission |
+| **Personal badge** (optional, off by default) | Left-edge seasonal pixel badge with custom name and automatic `16×16` 8-bit avatar, dimmed (`0.55`) alongside right-side controls so the centered app list stays brightest |
 
-Menu bar menu: Show Dock on Touch Bar, Only show running apps, Center the icons, Show the center / maximize button, Hide icon in Dock, Launch at login, Settings…. **Settings** has icon position (left / center / right), button width (36–100pt across 7 tiers, with a subtle pill backdrop on wider tiers), icon spacing (0–24pt), break length, centered-window size, double-tap, long-press time and season, yielding to system Touch Bar controls (screenshot / recording and Fn, with a re-check timer that brings the Dock back if the end of a yield is missed), language (12), the Accessibility status and a "why can't I see the Dock?" diagnosis. Other pages: **Pair agents**, **How to use**, **About** (with thanks to contributors).
+Menu bar menu: Show Dock on Touch Bar, Only show running apps, Center the icons, Show the center / maximize button, Hide icon in Dock, Launch at login, Settings…. **Settings** has icon position (left / center / right), button width (36–100pt across 7 tiers, with a subtle pill backdrop on wider tiers), icon spacing (0–24pt), modular right-side controls (single-key brightness, single-key volume, coffee cup mode: off / take a break / keep awake with AC-only option, center / maximize), optional left personal badge (name + `16×16` 8-bit pixelated avatar), centered-window size, double-tap, long-press time and season, yielding to system Touch Bar controls (screenshot / recording and Fn, with a re-check timer that brings the Dock back if the end of a yield is missed), language (12), the Accessibility status and a "why can't I see the Dock?" diagnosis. Other pages: **Pair agents**, **How to use**, **About** (with thanks to contributors).
 
 **Hide the Dock icon:** Settings → General → *Hide icon in Dock* keeps the app running in the background with only the menu bar icon.
 
@@ -183,7 +192,7 @@ DockTouchBar is better because of these people:
 
 | Who | Contribution |
 |---|---|
-| [@justdesigncn-dot](https://github.com/justdesigncn-dot) | Proposed separating tappable button width from anti-misclick spacing, leading to configurable button width tiers (36–100pt) with a subtle pill backdrop in 1.32 (#13) |
+| [@justdesigncn-dot](https://github.com/justdesigncn-dot) | Proposed separating tappable button width from anti-misclick spacing (#13); suggested the left personal badge, bright-center visual hierarchy, global controls, and keep-awake coffee cup, adapted in 1.33 as modular options with single-key continuous controls (#15) |
 | [@thierry-laval](https://github.com/thierry-laval) | Hide the Dock icon (PR #5) · Hold ⌥ while long-pressing to force quit (PR #6) · Universal build fallback (PR #7) · Settings permission status refresh (PR #11) · Complete French translations (PR #12) |
 | [@1dea193073](https://github.com/1dea193073) | Better agent-pairing diagnostics, demo vs. real activity (PR #3) |
 | [@Aserti2](https://github.com/Aserti2) | Asked for a way to hide the Dock icon (#4) |
@@ -200,4 +209,4 @@ The same list is in the app: **Settings → About → Thanks**.
 
 ## License
 
-[PolyForm Noncommercial License 1.0.0](LICENSE): free to use, copy, modify and share for **personal and other noncommercial purposes**. Commercial use needs a separate license from the author ([hooosberg.com](https://hooosberg.com/?utm_source=docktouchbar&utm_medium=readme)). This is a source-available license, not an OSI-approved open source license. Copyright © 2026 hooosberg.
+[MIT License](LICENSE) — Copyright © 2026 hooosberg. Free and open-source software: free to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies under the terms of the MIT License.

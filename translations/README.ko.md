@@ -38,7 +38,7 @@
   <img src="https://img.shields.io/badge/Apple%20silicon-tested-2e7d32.svg" alt="Apple silicon: tested">
   <img src="https://img.shields.io/badge/Intel-untested-f9a825.svg" alt="Intel: untested">
   <img src="https://img.shields.io/badge/Swift-AppKit-F05138.svg" alt="Swift + AppKit">
-  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-1e88e5.svg" alt="PolyForm Noncommercial">
+  <img src="https://img.shields.io/badge/license-MIT-1e88e5.svg" alt="MIT License">
 </p>
 
 ![DockTouchBar on the Touch Bar](../assets/touchbar-idle.gif)
@@ -184,9 +184,7 @@ assets/                 README 이미지
 
 ## 라이선스
 
-[PolyForm Noncommercial License 1.0.0](../LICENSE) — **개인 및 기타 비상업적 목적**으로 자유롭게 사용, 복사, 수정 및 공유 가능. **상업용은 포함되지 않으며** 저자로부터 별도의 라이선스가 필요합니다; [hooosberg.com](https://hooosberg.com/?utm_source=docktouchbar&utm_medium=readme)을 통해 연락주세요.
-
-이는 OSI 승인 오픈 소스 라이선스가 아닌 소스 사용 가능 라이선스입니다. 필수 고지: 저작권 © 2026 hooosberg.
+[MIT License](../LICENSE) — Copyright © 2026 hooosberg. MIT 라이선스에 따라 자유롭게 사용, 복사, 수정 및 배포할 수 있습니다.
 
 ## 저자
 

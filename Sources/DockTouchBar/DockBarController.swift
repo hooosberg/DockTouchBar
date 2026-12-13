@@ -15,8 +15,17 @@ final class DockBarController: NSObject {
         }()
         /// Touch Bar 占满整条时可用宽度约 1004pt。
         static let maxDockWidth: CGFloat = 1000
-        /// 最右侧固定的按钮（“咖啡杯”和“窗口居中”）的宽度，Dock 图标区不会画到它们下面。
-        static let buttonWidth: CGFloat = 44
+        /// 右侧固定功能按钮（亮度单键、音量单键、咖啡杯、窗口居中）的宽度与间隔。
+        static let buttonWidth: CGFloat = 36
+        static let buttonSpacing: CGFloat = 2
+        /// 左侧个性化角标与图标区之间的留白。
+        static let badgeGap: CGFloat = 6
+        /// 亮度 / 音量单键：短按调高，按住超过 armDelay 后弹出左侧季节提示并在 holdSeconds 后按 repeatInterval 连续调低。
+        static let controlHoldArmDelay: TimeInterval = 0.28
+        static let controlHoldSeconds: TimeInterval = 0.65
+        static let controlRepeatInterval: TimeInterval = 0.15
+        /// 防休眠咖啡杯长按确认时长（防止挨着 Touch ID 误触）。
+        static let keepAwakeHoldSeconds: TimeInterval = 1.0
         /// 点咖啡杯时屏幕亮度低于这个值算“被调黑了”，回到 `brightnessRecovered` 以上才自动恢复。
         static let brightnessDark: Float = 0.08
         static let brightnessRecovered: Float = 0.15
@@ -38,16 +47,18 @@ final class DockBarController: NSObject {
     private let scrubberLeading: NSLayoutConstraint
     private let flowLayout = NSScrubberFlowLayout()
     private let pressRecognizer = NSPressGestureRecognizer()
-    /// 装着 Dock 和右侧“正在关闭”提示的容器；宽度固定为整条 Touch Bar，Dock 靠左，提示靠右边缘。
+    /// 装着左侧角标、Dock 和右侧功能区、“正在关闭”提示的容器；宽度固定为整条 Touch Bar。
     private let container = NSView()
+    private let badgeView = BadgeView()
+    private let badgeWidth: NSLayoutConstraint
     private let quitHint = QuitHintView()
-    /// 右侧的两个像素画按钮：咖啡杯（歇一会儿，把 Touch Bar 还给系统）在左，窗口居中在最右边。
+    /// 右侧模块化像素画按钮组（压暗 55% 呈现，突出中间 App 主体）：屏幕亮度（单键）、系统音量（单键）、咖啡杯、窗口居中。
+    private let rightStack = NSStackView()
+    private let brightnessButton = PixelButton(frames: PixelIcon.brightnessUp.map { [$0] } ?? [], cells: (13, 11))
+    private let volumeButton = PixelButton(frames: PixelIcon.volumeUp.map { [$0] } ?? [], cells: (13, 11))
     private let coffeeButton = PixelButton(frames: PixelIcon.coffee, cells: (13, 11), frameDuration: 0.4)
     private let centerButton = PixelButton(frames: PixelIcon.center.map { [$0] } ?? [], cells: (13, 11))
     private let quitHintLeading: NSLayoutConstraint
-    /// 咖啡杯贴着居中按钮，或者（居中按钮隐藏时）贴着最右边。
-    private let coffeeToCenter: NSLayoutConstraint
-    private let coffeeToEdge: NSLayoutConstraint
     /// 图标区内容的宽度（不含右侧按钮），按钮显示/隐藏时据此重算图标区可用宽度。
     private var contentWidth: CGFloat = 0
     /// 暂停的原因可以叠加：截图/录屏结束时，不能打断用户自己点咖啡杯设置的暂停时间。
@@ -91,6 +102,9 @@ final class DockBarController: NSObject {
     private var runningAppsObservation: NSKeyValueObservation?
     private var controlStripPID: pid_t?
     private let finderWindowMonitor = FinderWindowMonitor()
+    private lazy var audioObserver = SystemControls.AudioObserver { [weak self] in
+        self?.refreshVolumeIcon()
+    }
     private lazy var systemTouchBarActivity = SystemTouchBarActivityMonitor { [weak self] isActive in
         guard let self, self.yieldsToSystemCapture, self.isActive else { return }
         if isActive {
@@ -180,23 +194,63 @@ final class DockBarController: NSObject {
 
     /// 长按退出提示的风格。
     var quitHintTheme = QuitHintTheme.spring {
-        didSet { quitHint.theme = quitHintTheme }
+        didSet {
+            quitHint.theme = quitHintTheme
+            badgeView.configure(name: badgeName, avatar: badgeAvatar, theme: quitHintTheme)
+            if showsBadge {
+                badgeWidth.constant = badgeView.preferredWidth
+                updateDockWidth()
+            }
+        }
     }
     private var quitHintPreview: DispatchWorkItem?
+    private var badgeName = ""
+    private var badgeAvatar: NSImage?
+
+    /// 左侧个性化角标（默认关闭，开启后在设置中配置头像、名字与配色）。
+    var showsBadge = false {
+        didSet {
+            guard oldValue != showsBadge else { return }
+            badgeView.isHidden = !showsBadge
+            badgeWidth.constant = showsBadge ? badgeView.preferredWidth : 0
+            updateDockWidth()
+        }
+    }
+    var onBadgeTap: (() -> Void)? {
+        didSet { badgeView.onTap = onBadgeTap }
+    }
+
+    /// 右侧模块化功能键开关（默认保留 亮度单键、音量单键、窗口居中，咖啡杯默认隐藏）。
+    var showsBrightnessButtons = true {
+        didSet {
+            guard oldValue != showsBrightnessButtons else { return }
+            brightnessButton.isHidden = !showsBrightnessButtons
+            if showsBrightnessButtons { refreshBrightnessIcon() }
+            updateDockWidth()
+        }
+    }
+    var showsVolumeButtons = true {
+        didSet {
+            guard oldValue != showsVolumeButtons else { return }
+            volumeButton.isHidden = !showsVolumeButtons
+            if showsVolumeButtons { refreshVolumeIcon() }
+            updateDockWidth()
+        }
+    }
+    var coffeeButtonMode: CoffeeButtonMode = .off {
+        didSet {
+            guard oldValue != coffeeButtonMode else { return }
+            applyCoffeeButtonMode()
+            updateDockWidth()
+        }
+    }
 
     /// “窗口居中 / 最大化”按钮：显示与否，以及居中后窗口的大小（0 = 宽度和高度一样，即正方形）。
     var showsCenterButton = true {
         didSet {
+            guard oldValue != showsCenterButton else { return }
             centerButton.isHidden = !showsCenterButton
             updateWindowWatching()
-            // 居中按钮不显示时，咖啡杯挪到最右边。
-            if showsCenterButton {
-                coffeeToEdge.isActive = false
-                coffeeToCenter.isActive = true
-            } else {
-                coffeeToCenter.isActive = false
-                coffeeToEdge.isActive = true
-            }
             updateDockWidth()
         }
     }
@@ -215,10 +269,8 @@ final class DockBarController: NSObject {
         self.scrubber = scrubber
         self.scrubberWidth = scrubber.widthAnchor.constraint(equalToConstant: 0)
         self.scrubberLeading = scrubber.leadingAnchor.constraint(equalTo: container.leadingAnchor)
+        self.badgeWidth = badgeView.widthAnchor.constraint(equalToConstant: 0)
         self.quitHintLeading = quitHint.leadingAnchor.constraint(equalTo: container.leadingAnchor)
-        // 和图标格间距一个道理：留个小缝，手指按在两个按钮交界处不会跟旁边那个撞在一起。
-        self.coffeeToCenter = coffeeButton.trailingAnchor.constraint(equalTo: centerButton.leadingAnchor, constant: -2)
-        self.coffeeToEdge = coffeeButton.trailingAnchor.constraint(equalTo: container.trailingAnchor)
         super.init()
 
         scrubber.dataSource = self
@@ -233,38 +285,75 @@ final class DockBarController: NSObject {
         scrubberWidth.isActive = true
 
         container.translatesAutoresizingMaskIntoConstraints = false
+        badgeView.translatesAutoresizingMaskIntoConstraints = false
         scrubber.translatesAutoresizingMaskIntoConstraints = false
+        rightStack.translatesAutoresizingMaskIntoConstraints = false
         quitHint.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(scrubber)
-        container.addSubview(coffeeButton)
-        container.addSubview(centerButton)
-        // 提示要盖在右侧两个按钮上面：只是个临时提示，让它顶到最边上。
-        container.addSubview(quitHint)
-        for button in [coffeeButton, centerButton] {
+
+        badgeView.isHidden = true
+        rightStack.orientation = .horizontal
+        rightStack.alignment = .centerY
+        rightStack.spacing = Metrics.buttonSpacing
+
+        let utilityButtons = [
+            brightnessButton,
+            volumeButton,
+            coffeeButton, centerButton,
+        ]
+        for button in utilityButtons {
             button.translatesAutoresizingMaskIntoConstraints = false
             button.target = self
+            NSLayoutConstraint.activate([
+                button.widthAnchor.constraint(equalToConstant: Metrics.buttonWidth),
+                button.heightAnchor.constraint(equalToConstant: 30),
+            ])
+            rightStack.addArrangedSubview(button)
         }
+
+        configureContinuousButton(
+            brightnessButton,
+            tapAction: #selector(brightnessUpTapped),
+            holdAction: .dimDisplay,
+            accessibilityLabel: L10n.tr("屏幕亮度（单击调亮，长按连续调暗）", "Display brightness (tap to brighten, hold to dim continuously)"),
+            stepDown: { [weak self] in self?.stepBrightnessDown() }
+        )
+        configureContinuousButton(
+            volumeButton,
+            tapAction: #selector(volumeUpTapped),
+            holdAction: .lowerVolume,
+            accessibilityLabel: L10n.tr("系统音量（单击调高，长按连续调低）", "System volume (tap to raise, hold to lower continuously)"),
+            stepDown: { [weak self] in self?.stepVolumeDown() }
+        )
         coffeeButton.action = #selector(coffeeTapped)
-        coffeeButton.setAccessibilityLabel(L10n.tr("暂时隐藏 Dock", "Hide the Dock for a moment"))
         centerButton.action = #selector(centerTapped)
         centerButton.setAccessibilityLabel(L10n.tr("窗口居中", "Center the window"))
+
+        container.addSubview(badgeView)
+        container.addSubview(scrubber)
+        container.addSubview(rightStack)
+        // 提示要盖在右侧按钮上面：只是个临时提示，让它顶到最边上。
+        container.addSubview(quitHint)
+
+        applyCoffeeButtonMode()
+        refreshBrightnessIcon()
+        refreshVolumeIcon()
+        KeepAwakeManager.shared.onStateChange = { [weak self] in self?.refreshKeepAwakeButton() }
         windowWatcher.onChange = { [weak self] in self?.refreshCenterIcon() }
         finderWindowMonitor.onChange = { [weak self] in self?.scheduleReload() }
         AgentMonitor.shared.onChange = { [weak self] in self?.scheduleReload() }
         NSLayoutConstraint.activate([
             container.widthAnchor.constraint(equalToConstant: Metrics.maxDockWidth),
             container.heightAnchor.constraint(equalToConstant: 30),
+            badgeView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            badgeView.topAnchor.constraint(equalTo: container.topAnchor),
+            badgeView.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+            badgeWidth,
             scrubberLeading,
             scrubber.topAnchor.constraint(equalTo: container.topAnchor),
             scrubber.bottomAnchor.constraint(equalTo: container.bottomAnchor),
-            centerButton.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-            coffeeToCenter,
-            coffeeButton.topAnchor.constraint(equalTo: container.topAnchor),
-            coffeeButton.bottomAnchor.constraint(equalTo: container.bottomAnchor),
-            coffeeButton.widthAnchor.constraint(equalToConstant: Metrics.buttonWidth),
-            centerButton.topAnchor.constraint(equalTo: container.topAnchor),
-            centerButton.bottomAnchor.constraint(equalTo: container.bottomAnchor),
-            centerButton.widthAnchor.constraint(equalToConstant: Metrics.buttonWidth),
+            rightStack.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            rightStack.topAnchor.constraint(equalTo: container.topAnchor),
+            rightStack.bottomAnchor.constraint(equalTo: container.bottomAnchor),
             quitHintLeading,
             quitHint.topAnchor.constraint(equalTo: container.topAnchor),
             quitHint.bottomAnchor.constraint(equalTo: container.bottomAnchor),
@@ -299,6 +388,9 @@ final class DockBarController: NSObject {
         updateFunctionRowAvoidance()
         updateWindowWatching()
         finderWindowMonitor.watch(pid: DockModel.finderPID())
+        audioObserver.start()
+        refreshBrightnessIcon()
+        refreshVolumeIcon()
         reload()
         present()
         // 刚登录时系统的 Touch Bar 进程可能还没就绪，稍后再确认一次。
@@ -315,6 +407,7 @@ final class DockBarController: NSObject {
         functionRowActivity.stop()
         windowWatcher.stop()
         finderWindowMonitor.stop()
+        audioObserver.stop()
         clearPauses()
         TouchBarBridge.dismiss(touchBar)
         TouchBarBridge.removeTrayItem(trayItem)
@@ -397,7 +490,196 @@ final class DockBarController: NSObject {
                                                                 : L10n.tr("窗口居中", "Center the window"))
     }
 
+    // MARK: - 个性化角标与右侧功能按钮
+
+    func updateBadge(name: String, avatar: NSImage?) {
+        badgeName = name
+        badgeAvatar = avatar
+        badgeView.configure(name: name, avatar: avatar, theme: quitHintTheme)
+        if showsBadge {
+            badgeWidth.constant = badgeView.preferredWidth
+            updateDockWidth()
+        }
+    }
+
+    private func configureContinuousButton(
+        _ button: PixelButton,
+        tapAction: Selector,
+        holdAction: QuitHintAction,
+        accessibilityLabel: String,
+        stepDown: @escaping () -> Void
+    ) {
+        button.action = tapAction
+        button.allowsTapWhileHoldEnabled = true
+        button.holdArmDelay = Metrics.controlHoldArmDelay
+        button.holdDuration = Metrics.controlHoldSeconds
+        button.holdRepeatInterval = Metrics.controlRepeatInterval
+        button.onHoldBegan = { [weak self] in
+            guard let self else { return }
+            self.quitHintPreview?.cancel()
+            self.quitHintLeading.constant = 0
+            self.quitHint.action = holdAction
+            self.quitHint.show(appName: "", duration: Metrics.controlHoldSeconds, onLeft: true)
+        }
+        button.onHoldComplete = { [weak self] in
+            guard let self else { return }
+            stepDown()
+            self.quitHint.holdForResult()
+        }
+        button.onHoldRepeat = {
+            stepDown()
+        }
+        button.onHoldRepeatEnded = { [weak self] in
+            self?.quitHint.hide(completed: true)
+        }
+        button.onHoldCancelled = { [weak self] _ in
+            self?.quitHint.hide()
+        }
+        button.setAccessibilityLabel(accessibilityLabel)
+    }
+
+    @objc private func brightnessUpTapped() {
+        SystemControls.adjustBrightness(delta: SystemControls.step)
+        refreshBrightnessIcon()
+    }
+
+    private func stepBrightnessDown() {
+        if let current = SystemControls.currentBrightness(), current <= 0.001 {
+            refreshBrightnessIcon()
+            return
+        }
+        SystemControls.adjustBrightness(delta: -SystemControls.step)
+        refreshBrightnessIcon()
+    }
+
+    @objc private func volumeUpTapped() {
+        SystemControls.adjustVolume(delta: SystemControls.step)
+        refreshVolumeIcon()
+    }
+
+    private func stepVolumeDown() {
+        if let state = SystemControls.currentVolumeState(), state.muted || state.level <= 0.001 {
+            refreshVolumeIcon()
+            return
+        }
+        SystemControls.adjustVolume(delta: -SystemControls.step)
+        refreshVolumeIcon()
+    }
+
+    /// 依据当前主屏亮度在「小太阳 / 中太阳 / 大太阳」三档间同步切换。
+    func refreshBrightnessIcon() {
+        let level = SystemControls.currentBrightness() ?? 0.8
+        let img: CGImage?
+        if level <= 0.35 {
+            img = PixelIcon.brightnessDown
+        } else if level <= 0.70 {
+            img = PixelIcon.brightnessMedium
+        } else {
+            img = PixelIcon.brightnessUp
+        }
+        brightnessButton.setFrames(img.map { [$0] } ?? [])
+    }
+
+    /// 依据当前系统静音与音量在「斜线静音喇叭 / 1/2/3 道声波」四档间实时同步。
+    func refreshVolumeIcon() {
+        let state = SystemControls.currentVolumeState()
+        let isMuted = state?.muted == true || (state?.level ?? 1) <= 0.001
+        let level = state?.level ?? 1
+        let img: CGImage?
+        if isMuted {
+            img = PixelIcon.volumeMuted
+        } else if level <= 0.35 {
+            img = PixelIcon.volumeDown
+        } else if level <= 0.70 {
+            img = PixelIcon.volumeMedium
+        } else {
+            img = PixelIcon.volumeUp
+        }
+        volumeButton.setFrames(img.map { [$0] } ?? [])
+        volumeButton.setAccessibilityLabel(
+            isMuted
+                ? L10n.tr("系统已静音（单击恢复音量）", "Muted (tap to raise volume)")
+                : L10n.tr("系统音量（单击调高，长按连续调低）", "System volume (tap to raise, hold to lower continuously)")
+        )
+    }
+
+    private func applyCoffeeButtonMode() {
+        switch coffeeButtonMode {
+        case .off:
+            coffeeButton.isHidden = true
+            coffeeButton.holdDuration = 0
+            coffeeButton.onHoldBegan = nil
+            coffeeButton.onHoldComplete = nil
+            coffeeButton.onHoldCancelled = nil
+            coffeeButton.statusDotColor = nil
+        case .takeBreak:
+            coffeeButton.isHidden = false
+            coffeeButton.holdDuration = 0
+            coffeeButton.onHoldBegan = nil
+            coffeeButton.onHoldComplete = nil
+            coffeeButton.onHoldCancelled = nil
+            coffeeButton.restOpacity = 0.55
+            coffeeButton.statusDotColor = nil
+            coffeeButton.setFrames(PixelIcon.coffee, repeatCount: 3)
+            coffeeButton.setAccessibilityLabel(L10n.tr("暂时隐藏 Dock", "Hide the Dock for a moment"))
+        case .keepAwake:
+            coffeeButton.isHidden = false
+            coffeeButton.holdDuration = Metrics.keepAwakeHoldSeconds
+            coffeeButton.onHoldBegan = { [weak self] in
+                guard let self else { return }
+                self.quitHintPreview?.cancel()
+                self.quitHintLeading.constant = 0
+                self.quitHint.action = KeepAwakeManager.shared.desiredEnabled ? .keepAwakeOff : .keepAwakeOn
+                self.quitHint.show(appName: "", duration: Metrics.keepAwakeHoldSeconds, onLeft: true)
+            }
+            coffeeButton.onHoldComplete = { [weak self] in
+                guard let self else { return }
+                KeepAwakeManager.shared.toggle()
+                switch KeepAwakeManager.shared.state {
+                case .active: self.quitHint.action = .keepAwakeOn
+                case .pausedOnBattery: self.quitHint.action = .keepAwakeArmed
+                case .off: self.quitHint.action = .keepAwakeOff
+                }
+                self.quitHint.hide(completed: true)
+            }
+            coffeeButton.onHoldCancelled = { [weak self] elapsed in
+                guard let self else { return }
+                if elapsed < 0.35 {
+                    self.quitHintLeading.constant = 0
+                    self.quitHint.showNotice(
+                        L10n.tr("防休眠需按住 1 秒切换", "Hold 1s to toggle keep-awake"),
+                        appName: "",
+                        onLeft: true
+                    )
+                } else {
+                    self.quitHint.hide()
+                }
+            }
+            refreshKeepAwakeButton()
+        }
+    }
+
+    private func refreshKeepAwakeButton() {
+        guard coffeeButtonMode == .keepAwake else { return }
+        coffeeButton.statusDotColor = nil
+        switch KeepAwakeManager.shared.state {
+        case .active:
+            coffeeButton.setFrames(PixelIcon.coffee, repeatCount: .infinity)
+            coffeeButton.restOpacity = 0.78
+            coffeeButton.setAccessibilityLabel(L10n.tr("保持唤醒：已开启（按住 1 秒切换）", "Keep awake: on (hold 1s to toggle)"))
+        case .pausedOnBattery:
+            coffeeButton.setFrames(PixelIcon.coffeeIdle.map { [$0] } ?? [], repeatCount: 1)
+            coffeeButton.restOpacity = 0.48
+            coffeeButton.setAccessibilityLabel(L10n.tr("保持唤醒：电池暂停中（按住 1 秒切换）", "Keep awake: paused on battery (hold 1s to toggle)"))
+        case .off:
+            coffeeButton.setFrames(PixelIcon.coffeeIdle.map { [$0] } ?? [], repeatCount: 1)
+            coffeeButton.restOpacity = 0.42
+            coffeeButton.setAccessibilityLabel(L10n.tr("保持唤醒：已关闭（按住 1 秒切换）", "Keep awake: off (hold 1s to toggle)"))
+        }
+    }
+
     @objc private func coffeeTapped() {
+        guard coffeeButtonMode == .takeBreak else { return }
         beginPause(for: .coffee)
     }
 
@@ -723,8 +1005,19 @@ final class DockBarController: NSObject {
             $0.updateWindowWatching()
         }
         observe(workspace, NSWorkspace.activeSpaceDidChangeNotification) { $0.finderWindowMonitor.spaceDidChange() }
-        observe(workspace, NSWorkspace.didWakeNotification) { $0.recover(readdTray: false) }
-        observe(workspace, NSWorkspace.screensDidWakeNotification) { $0.recover(readdTray: false) }
+        observe(workspace, NSWorkspace.didWakeNotification) {
+            $0.recover(readdTray: false)
+            $0.refreshBrightnessIcon()
+            $0.refreshVolumeIcon()
+        }
+        observe(workspace, NSWorkspace.screensDidWakeNotification) {
+            $0.recover(readdTray: false)
+            $0.refreshBrightnessIcon()
+            $0.refreshVolumeIcon()
+        }
+        observe(NotificationCenter.default, NSApplication.didChangeScreenParametersNotification) {
+            $0.refreshBrightnessIcon()
+        }
         observe(workspace, NSWorkspace.sessionDidBecomeActiveNotification) { $0.recover(readdTray: false) }
         observe(DistributedNotificationCenter.default(), Notification.Name("com.apple.screenIsUnlocked")) {
             $0.recover(readdTray: false)
@@ -881,20 +1174,27 @@ final class DockBarController: NSObject {
         contentWidth = tiles.reduce(0) { $0 + width(of: $1) } + spacing
     }
 
-    /// 右侧按钮占的宽度。
-    private var buttonsWidth: CGFloat {
-        Metrics.buttonWidth * (showsCenterButton ? 2 : 1)
+    /// 右侧可见按钮占的总宽度（含按钮间的 2pt 间隙）。
+    var rightButtonsWidth: CGFloat {
+        let count = [
+            brightnessButton,
+            volumeButton,
+            coffeeButton, centerButton,
+        ].filter { !$0.isHidden }.count
+        guard count > 0 else { return 0 }
+        return CGFloat(count) * Metrics.buttonWidth + CGFloat(count - 1) * Metrics.buttonSpacing
     }
 
     private func updateDockWidth() {
-        let available = Metrics.maxDockWidth - buttonsWidth
+        let leftUsed = showsBadge ? badgeWidth.constant + Metrics.badgeGap : 0
+        let available = max(0, Metrics.maxDockWidth - leftUsed - rightButtonsWidth)
         scrubberWidth.constant = min(contentWidth, available)
         // 只有放得下才居中 / 靠右；放不下就是满宽、从最左开始滑动。
         let spare = max(0, available - contentWidth)
         switch iconAlignment {
-        case .left: scrubberLeading.constant = 0
-        case .center: scrubberLeading.constant = (spare / 2).rounded()
-        case .right: scrubberLeading.constant = spare.rounded()
+        case .left: scrubberLeading.constant = leftUsed
+        case .center: scrubberLeading.constant = leftUsed + (spare / 2).rounded()
+        case .right: scrubberLeading.constant = leftUsed + spare.rounded()
         }
     }
 

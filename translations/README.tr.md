@@ -38,7 +38,7 @@
   <img src="https://img.shields.io/badge/Apple%20silicon-tested-2e7d32.svg" alt="Apple silicon: tested">
   <img src="https://img.shields.io/badge/Intel-untested-f9a825.svg" alt="Intel: untested">
   <img src="https://img.shields.io/badge/Swift-AppKit-F05138.svg" alt="Swift + AppKit">
-  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-1e88e5.svg" alt="PolyForm Noncommercial">
+  <img src="https://img.shields.io/badge/license-MIT-1e88e5.svg" alt="MIT License">
 </p>
 
 ![Touch Bar'da DockTouchBar](../assets/touchbar-idle.gif)
@@ -184,9 +184,7 @@ Büyük bir macOS güncellemesinden sonra, `swift tools/probe-private-api.swift`
 
 ## Lisans
 
-[PolyForm Noncommercial License 1.0.0](../LICENSE) — **kişisel ve diğer ticari olmayan amaçlar** için ücretsiz olarak kullan, kopyala, değiştir ve paylaş. **Ticari kullanım kapsanmamıştır** ve yazardan ayrı bir lisans gerekir; lütfen [hooosberg.com](https://hooosberg.com/?utm_source=docktouchbar&utm_medium=readme) aracılığıyla iletişime geçin.
-
-Bu, OSI tarafından onaylanan açık kaynak lisansı değil, kaynak-kullanılabilir bir lisanstır. Gerekli bildiri: Telif Hakkı © 2026 hooosberg.
+[MIT License](../LICENSE) — Copyright © 2026 hooosberg. MIT Lisansı koşulları altında açık kaynaklı yazılım.
 
 ## Yazar
 

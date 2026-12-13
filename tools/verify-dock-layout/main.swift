@@ -89,11 +89,12 @@ func show(_ tiles: [DockTile]) {
 func scrubberLeft() -> CGFloat { container.convert(scrubber.bounds, from: scrubber).minX }
 func scrubberWidth() -> CGFloat { scrubber.frame.width }
 
-// 少量图标：居中
+// 少量图标：居中（默认右侧 3 个功能键：亮度单键、音量单键、窗口居中，共 3×36 + 2×2 = 112pt）
 controller.iconAlignment = .center
 show([tile(1), tile(2), .divider, .trash])
 let contentW = CGFloat(2) * 40 + 13 + 40 + 3 * controller.iconSpacing
-let available: CGFloat = 1000 - 88
+check(abs(controller.rightButtonsWidth - 112) < 1, "Default right buttons width is 112pt (3 compact buttons)")
+let available: CGFloat = 1000 - controller.rightButtonsWidth
 check(abs(scrubberWidth() - contentW) < 2, "Few icons: scrubber is exactly as wide as the icons")
 check(abs(scrubberLeft() - (available - contentW) / 2) < 2, "Few icons: centered in the icon area (left=\(scrubberLeft()))")
 assertClean("few icons centered")
@@ -111,6 +112,30 @@ settle()
 show((0..<30).map { tile($0) } + [.divider, .trash])
 check(abs(scrubberLeft()) < 1 && abs(scrubberWidth() - available) < 1, "Overflowing icons: left aligned, full width")
 assertClean("overflowing")
+
+// 模块化开关 & 左侧个性化角标布局联动
+controller.coffeeButtonMode = .keepAwake
+settle()
+check(abs(controller.rightButtonsWidth - 150) < 1, "Right buttons width updates to 150pt when coffee button enabled")
+controller.coffeeButtonMode = .off
+controller.showsBrightnessButtons = false
+controller.showsVolumeButtons = false
+controller.showsCenterButton = false
+settle()
+check(abs(controller.rightButtonsWidth) < 1, "Right buttons width drops to 0pt when all hidden")
+check(abs(scrubberWidth() - 1000) < 1, "Overflowing scrubber uses full 1000pt when right buttons hidden")
+
+controller.showsBrightnessButtons = true
+controller.showsVolumeButtons = true
+controller.showsCenterButton = true
+controller.updateBadge(name: "TestUser", avatar: nil)
+controller.showsBadge = true
+settle()
+check(scrubberLeft() > 40, "Enabling left personal badge shifts scrubber right (left=\(scrubberLeft()))")
+check(abs(scrubberLeft() + scrubberWidth() + controller.rightButtonsWidth - 1000) < 2,
+      "Overflowing scrubber with left badge + right buttons fills exact remaining width")
+controller.showsBadge = false
+settle()
 
 // 按钮宽度档位（36～100pt）：超紧凑到超宽热区并重新居中
 for width in SettingsOptions.tileWidth.reversed() {

@@ -38,7 +38,7 @@
   <img src="https://img.shields.io/badge/Apple%20晶片-已測試-2e7d32.svg" alt="Apple 晶片：已測試">
   <img src="https://img.shields.io/badge/Intel-未測試-f9a825.svg" alt="Intel：未測試">
   <img src="https://img.shields.io/badge/Swift-AppKit-F05138.svg" alt="Swift + AppKit">
-  <img src="https://img.shields.io/badge/授權-PolyForm%20Noncommercial-1e88e5.svg" alt="PolyForm Noncommercial">
+  <img src="https://img.shields.io/badge/授權-MIT-1e88e5.svg" alt="MIT License">
 </p>
 
 ![觸控列上的 DockTouchBar](../assets/touchbar-idle.gif)
@@ -184,9 +184,7 @@ assets/                 README 圖像
 
 ## 授權
 
-[PolyForm Noncommercial License 1.0.0](../LICENSE) — 可自由用於**個人和其他非商業用途**的使用、複製、修改和分享。**商業使用不在授權範圍內**，需要從作者獲得單獨授權；請透過 [hooosberg.com](https://hooosberg.com/?utm_source=docktouchbar&utm_medium=readme) 聯繫。
-
-這是原始碼可見授權，不是 OSI 認可的開源授權。必需聲明：Copyright © 2026 hooosberg。
+[MIT License](../LICENSE) — Copyright © 2026 hooosberg。標準開源軟體：可自由使用、複製、修改與散佈。
 
 ## 作者
 

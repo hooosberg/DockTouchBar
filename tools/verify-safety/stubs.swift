@@ -10,6 +10,13 @@ enum TouchBarBridge {
     static func present(_ bar: NSTouchBar, trayIdentifier: NSTouchBarItem.Identifier) { presents += 1 }
     static func dismiss(_ bar: NSTouchBar) { dismisses += 1 }
 }
+enum TouchBarSetup {
+    static let hardwareModel = "MacBookPro17,1"
+    static let hasTouchBarHardware = true
+    static let modeDescription = "fullControlStrip"
+    static let modeHidesDock = false
+    static func applyWorkingMode() -> Bool { true }
+}
 enum ScreenBrightness { static var current: Float? = 1 }
 final class SystemTouchBarActivityMonitor {
     var started = false

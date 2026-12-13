@@ -38,7 +38,7 @@
   <img src="https://img.shields.io/badge/Apple%20silicon-tested-2e7d32.svg" alt="Apple silicon: tested">
   <img src="https://img.shields.io/badge/Intel-untested-f9a825.svg" alt="Intel: untested">
   <img src="https://img.shields.io/badge/Swift-AppKit-F05138.svg" alt="Swift + AppKit">
-  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-1e88e5.svg" alt="PolyForm Noncommercial">
+  <img src="https://img.shields.io/badge/license-MIT-1e88e5.svg" alt="MIT License">
 </p>
 
 ![DockTouchBar en la Touch Bar](../assets/touchbar-idle.gif)
@@ -184,9 +184,7 @@ Después de una gran actualización de macOS, ejecuta `swift tools/probe-private
 
 ## Licencia
 
-[PolyForm Noncommercial License 1.0.0](../LICENSE) — libre para usar, copiar, modificar y compartir para **propósitos personales y otros no comerciales**. **El uso comercial no está cubierto** y necesita una licencia separada del autor; por favor comunícate a través de [hooosberg.com](https://hooosberg.com/?utm_source=docktouchbar&utm_medium=readme).
-
-Esta es una licencia de código disponible, no una licencia de código abierto aprobada por OSI. Aviso requerido: Copyright © 2026 hooosberg.
+[MIT License](../LICENSE) — Copyright © 2026 hooosberg. Software de código abierto bajo los términos de la licencia MIT.
 
 ## Autor
 

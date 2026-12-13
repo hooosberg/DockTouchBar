@@ -13,6 +13,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem?
     private var launched = false
     private var appliedEnabled: Bool?
+    private var loadedAvatarVersion = -1
+    private var cachedBadgeAvatar: NSImage?
 
     private lazy var setupWarningItem = makeItem(#selector(fixTouchBarSetup))
     /// 显示后自检没通过：Dock 应该在显示却没有出现。
@@ -34,6 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         defaults.register(defaults: SettingsKey.defaults)
         settingsWindow.onDiagnose = { [weak self] in self?.showDiagnostics() }
+        dock.onBadgeTap = { [weak self] in self?.settingsWindow.show(page: .settings) }
 
         let menu = NSMenu()
         menu.autoenablesItems = false
@@ -100,6 +103,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             dock.showsCenterButton = showCenter
             if launched, showCenter, !AppSwitcher.hasAccessibilityAccess { AppSwitcher.requestAccessibilityAccess() }
         }
+        dock.showsBrightnessButtons = defaults.bool(forKey: Key.showBrightnessButtons)
+        dock.showsVolumeButtons = defaults.bool(forKey: Key.showVolumeButtons)
+        let coffeeMode = CoffeeButtonMode.current(defaults)
+        if dock.coffeeButtonMode != coffeeMode {
+            dock.coffeeButtonMode = coffeeMode
+        }
+        KeepAwakeManager.shared.configure(
+            activeInMode: coffeeMode == .keepAwake,
+            desiredEnabled: defaults.bool(forKey: Key.keepAwakeEnabled),
+            acOnly: defaults.bool(forKey: Key.keepAwakeACOnly)
+        )
+
+        let avatarVersion = defaults.integer(forKey: Key.badgeAvatarVersion)
+        if loadedAvatarVersion != avatarVersion {
+            loadedAvatarVersion = avatarVersion
+            cachedBadgeAvatar = BadgeAvatarStorage.loadImage()
+        }
+        dock.updateBadge(
+            name: defaults.string(forKey: Key.badgeName) ?? "",
+            avatar: cachedBadgeAvatar
+        )
+        dock.showsBadge = defaults.bool(forKey: Key.showBadge)
+
         dock.centerHeightPercent = defaults.integer(forKey: Key.centerHeight)
         dock.centerWidthPercent = defaults.integer(forKey: Key.centerWidth)
         dock.pauseDuration = TimeInterval(defaults.integer(forKey: Key.hideSeconds))
@@ -133,6 +159,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         dock.stop()
+        KeepAwakeManager.shared.stopAll()
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {

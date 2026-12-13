@@ -154,6 +154,14 @@ if env["PREVIEW_WIDE"] == "1", let tiles = DockModel.previewTiles {
 let controller = DockBarController()
 if let theme = env["PREVIEW_THEME"].flatMap(QuitHintTheme.init(rawValue:)) { controller.quitHintTheme = theme }
 if let tileWidth = env["PREVIEW_TILE_WIDTH"].flatMap(Double.init) { controller.tileWidth = CGFloat(tileWidth) }
+if let align = env["PREVIEW_ALIGN"].flatMap(IconAlignment.init(rawValue:)) { controller.iconAlignment = align }
+if let coffee = env["PREVIEW_COFFEE"].flatMap(CoffeeButtonMode.init(rawValue:)) { controller.coffeeButtonMode = coffee }
+if env["PREVIEW_BADGE_NAME"] != nil || env["PREVIEW_BADGE_ICON"] != nil {
+    let badgeName = env["PREVIEW_BADGE_NAME"] ?? ""
+    let avatar = env["PREVIEW_BADGE_ICON"].flatMap { NSImage(contentsOfFile: $0) }.flatMap { BadgeAvatarStorage.pixelate($0) }
+    controller.updateBadge(name: badgeName, avatar: avatar)
+    controller.showsBadge = true
+}
 controller.reload()
 guard let item = controller.touchBar(NSTouchBar(), makeItemForIdentifier: .init("com.maohuhu.docktouchbar.dock")) as? NSCustomTouchBarItem,
       let container = item.view as NSView?,

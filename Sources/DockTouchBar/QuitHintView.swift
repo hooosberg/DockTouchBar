@@ -11,6 +11,8 @@ import AppKit
 /// 长按要做的事，决定提示里的文字。
 enum QuitHintAction {
     case quit, forceQuit, closeWindow, hide
+    case keepAwakeOn, keepAwakeOff, keepAwakeArmed
+    case dimDisplay, lowerVolume
 }
 
 final class QuitHintView: NSView {
@@ -563,6 +565,14 @@ final class QuitHintView: NSView {
             return L10n.tr("按住不放，强制退出 \(appName)", "Hold to force quit \(appName)")
         case .closeWindow: return L10n.tr("按住不放，关闭 \(appName) 的窗口", "Hold to close \(appName)'s window")
         case .hide: return L10n.tr("按住不放，隐藏 \(appName)", "Hold to hide \(appName)")
+        case .keepAwakeOn, .keepAwakeArmed:
+            return L10n.tr("按住不放，开启防休眠", "Hold to keep Mac awake")
+        case .keepAwakeOff:
+            return L10n.tr("按住不放，关闭防休眠", "Hold to turn off keep-awake")
+        case .dimDisplay:
+            return L10n.tr("按住不放，连续调暗屏幕亮度", "Hold to dim display continuously")
+        case .lowerVolume:
+            return L10n.tr("按住不放，连续降低系统音量", "Hold to lower volume continuously")
         }
     }
 
@@ -578,6 +588,16 @@ final class QuitHintView: NSView {
             return L10n.tr("请松手，正在强制退出 \(appName)", "Let go — force quitting \(appName)")
         case .closeWindow: return L10n.tr("请松手，正在关闭 \(appName) 的窗口", "Let go — closing \(appName)'s window")
         case .hide: return L10n.tr("请松手，正在隐藏 \(appName)", "Let go — hiding \(appName)")
+        case .keepAwakeOn:
+            return L10n.tr("请松手，正在开启防休眠", "Let go — keeping Mac awake")
+        case .keepAwakeArmed:
+            return L10n.tr("请松手，防休眠已待命", "Let go — keep awake armed")
+        case .keepAwakeOff:
+            return L10n.tr("请松手，正在关闭防休眠", "Let go — turning off keep-awake")
+        case .dimDisplay:
+            return L10n.tr("正在连续调暗亮度（松手停止）", "Dimming display (release to stop)")
+        case .lowerVolume:
+            return L10n.tr("正在连续降低音量（松手停止）", "Lowering volume (release to stop)")
         }
     }
 
@@ -593,6 +613,16 @@ final class QuitHintView: NSView {
             return L10n.tr("已强制退出 \(appName)", "Force quit \(appName)")
         case .closeWindow: return L10n.tr("已关闭 \(appName) 的窗口", "Closed \(appName)'s window")
         case .hide: return L10n.tr("已隐藏 \(appName)", "Hidden \(appName)")
+        case .keepAwakeOn:
+            return L10n.tr("已开启防休眠", "Keep awake on")
+        case .keepAwakeArmed:
+            return L10n.tr("防休眠已待命（接电源生效）", "Keep awake armed (on AC)")
+        case .keepAwakeOff:
+            return L10n.tr("已关闭防休眠", "Keep awake off")
+        case .dimDisplay:
+            return L10n.tr("已调暗屏幕亮度", "Display dimmed")
+        case .lowerVolume:
+            return L10n.tr("已调低系统音量", "Volume lowered")
         }
     }
 
